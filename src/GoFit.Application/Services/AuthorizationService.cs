@@ -27,21 +27,10 @@ public class AuthorizationService : IAuthorizationService
     {
         var claims = new List<Claim>
         {
-            // new Claim(ClaimTypes.Name, username), // Represents the user's name
-            new(ClaimTypes.Email, user.Email!),  // The user's email
+            new(ClaimTypes.Email, user.Email!),
             // The id ICurrentActor identifies the caller by.
             new(GoFitClaimTypes.UserId, user.Id),
-            // new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) // Unique token ID
         };
-
-        // var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_key));
-
-        // var token = new JwtSecurityToken(
-        //     claims: claims,
-        //     expires: DateTime.UtcNow.AddMinutes(15),
-        //     signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
-        //
-        // return new JwtSecurityTokenHandler().WriteToken(token);
 
         var expiresAt = DateTime.UtcNow.AddHours(_lifetimeHours);
 
@@ -52,7 +41,6 @@ public class AuthorizationService : IAuthorizationService
                 o.ExpireAt = expiresAt;
                 o.User.Roles.Add(roles.ToArray());
                 o.User.Claims.AddRange(claims);
-                // o.User["UserId"] = "001"; //indexer based claim setting
             });
 
         return new GeneratedToken(token, expiresAt);

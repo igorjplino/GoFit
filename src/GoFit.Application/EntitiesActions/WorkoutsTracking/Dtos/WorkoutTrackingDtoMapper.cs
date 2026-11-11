@@ -10,14 +10,17 @@ internal static class WorkoutTrackingDtoMapper
         {
             Id = workoutTracking.Id,
             WorkoutId = workoutTracking.WorkoutId,
-            Workout = new WorkoutDto
-            {
-                Id = workoutTracking.Workout.Id,
-                WorkoutPlanId = workoutTracking.Workout.WorkoutPlanId,
-                Name = workoutTracking.Workout.Name,
-                Description = workoutTracking.Workout.Description,
-                Order = workoutTracking.Workout.Order
-            },
+            WorkoutName = workoutTracking.WorkoutName,
+            Workout = workoutTracking.Workout is null
+                ? null
+                : new WorkoutDto
+                {
+                    Id = workoutTracking.Workout.Id,
+                    WorkoutPlanId = workoutTracking.Workout.WorkoutPlanId,
+                    Name = workoutTracking.Workout.Name,
+                    Description = workoutTracking.Workout.Description,
+                    Order = workoutTracking.Workout.Order
+                },
             StartWorkoutDate = workoutTracking.StartWorkoutDate,
             EndWorkoutDate = workoutTracking.EndWorkoutDate,
             CancelledDate = workoutTracking.CancelledDate,
@@ -37,7 +40,7 @@ internal static class WorkoutTrackingDtoMapper
         {
             Id = workoutTracking.Id,
             WorkoutId = workoutTracking.WorkoutId,
-            WorkoutName = workoutTracking.Workout.Name,
+            WorkoutName = workoutTracking.WorkoutName,
             StartWorkoutDate = workoutTracking.StartWorkoutDate,
             EndWorkoutDate = workoutTracking.EndWorkoutDate,
             CancelledDate = workoutTracking.CancelledDate,

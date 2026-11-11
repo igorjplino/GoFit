@@ -3,12 +3,12 @@
         <div class="flex items-start gap-2">
             <button
                 mat-icon-button
-                [routerLink]="track.workout.workoutPlanId ? ['/workout-plans', track.workout.workoutPlanId] : ['/']"
+                [routerLink]="track.workout?.workoutPlanId ? ['/workout-plans', track.workout!.workoutPlanId] : ['/']"
                 aria-label="Back">
                 <mat-icon>arrow_back</mat-icon>
             </button>
             <div class="flex-1">
-                <h1 class="text-2xl md:text-3xl font-semibold text-primary">{{ track.workout.name }}</h1>
+                <h1 class="text-2xl md:text-3xl font-semibold text-primary">{{ track.workoutName }}</h1>
                 <div class="flex items-center gap-2 mt-1">
                     <span
                         class="text-sm px-2 py-0.5 rounded"

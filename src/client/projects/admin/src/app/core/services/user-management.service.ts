@@ -14,8 +14,4 @@ export class UserManagementService {
   getUsers() {
     return this.http.get<UserSummary[]>(this.baseUrl + 'admin/users');
   }
-
-  updateUserRole(userId: string, role: string) {
-    return this.http.put(this.baseUrl + 'admin/users/' + userId + '/role', { role });
-  }
 }

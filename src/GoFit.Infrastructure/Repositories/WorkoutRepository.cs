@@ -26,31 +26,23 @@ public class WorkoutRepository : BaseRepository<Workout>, IWorkoutRepository
 
     public async Task UpdateWorkoutAsync(Guid workoutId, string name, string? description, IEnumerable<WorkoutExercise> exercises)
     {
-        using var transaction = Context.Database.BeginTransaction();
+        // Disposing the transaction without committing rolls it back, so a failure leaves the workout untouched.
+        await using var transaction = await Context.Database.BeginTransactionAsync();
 
-        try
-        {
-            await Context.WorkoutsExercises
-                .Where(x => x.WorkoutId == workoutId)
-                .ExecuteDeleteAsync();
+        await Context.WorkoutsExercises
+            .Where(x => x.WorkoutId == workoutId)
+            .ExecuteDeleteAsync();
 
-            await Context.Workouts
-                .Where(x => x.Id == workoutId)
-                .ExecuteUpdateAsync(w => w
-                    .SetProperty(x => x.Name, name)
-                    .SetProperty(x => x.Description, description));
+        await Context.Workouts
+            .Where(x => x.Id == workoutId)
+            .ExecuteUpdateAsync(w => w
+                .SetProperty(x => x.Name, name)
+                .SetProperty(x => x.Description, description));
 
-            await Context.WorkoutsExercises.AddRangeAsync(exercises);
+        await Context.WorkoutsExercises.AddRangeAsync(exercises);
 
-            await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync();
 
-            await transaction.CommitAsync();
-        }
-        catch (Exception)
-        {
-            //TODO: handle and log error
-            await transaction.RollbackAsync();
-            throw;
-        }
+        await transaction.CommitAsync();
     }
 }

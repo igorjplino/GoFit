@@ -28,6 +28,11 @@ public class ExerciseRepository : BaseRepository<Exercise>, IExerciseRepository
         return await Context.Set<Exercise>().FirstOrDefaultAsync(x => x.Name == name);
     }
 
+    public async Task<bool> IsUsedInWorkoutsAsync(Guid exerciseId)
+    {
+        return await Context.WorkoutsExercises.AnyAsync(x => x.ExerciseId == exerciseId);
+    }
+
     public async Task<(IEnumerable<Exercise> Exercises, int Total)> ListExercisesAsync(GetAllExercisesQuery filters)
     {
         var sql = @"

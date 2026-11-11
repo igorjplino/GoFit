@@ -21,7 +21,6 @@ public static class AppPermissions
     public static class RoleManagement
     {
         public const string View = "role:view";
-        public const string ManageUserRoles = "role:manage-user-roles";
         public const string ManagePermissions = "role:manage-permissions";
     }
 
@@ -48,7 +47,7 @@ public static class AppPermissions
     {
         Exercises.View, Exercises.Create, Exercises.Edit, Exercises.Delete,
         Users.View, Users.Create, Users.Edit, Users.Disable,
-        RoleManagement.View, RoleManagement.ManageUserRoles, RoleManagement.ManagePermissions,
+        RoleManagement.View, RoleManagement.ManagePermissions,
         Training.ViewWorkouts, Training.CreateWorkouts, Training.EditWorkouts,
         Training.ViewWorkoutPlans, Training.CreateWorkoutPlans, Training.EditWorkoutPlans,
         Training.ViewWorkoutTracking, Training.StartWorkoutTracking, Training.EditWorkoutTracking,

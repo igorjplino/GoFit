@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
 {
     [DbContext(typeof(GoFitDbContext))]
-    [Migration("20261111103102_InitialCreate")]
+    [Migration("20261111162024_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -238,8 +238,13 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                     b.Property<DateTime>("StartWorkoutDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("WorkoutId")
+                    b.Property<Guid?>("WorkoutId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("WorkoutName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -268,7 +273,7 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                     b.HasOne("GoFit.Domain.Entities.Exercise", "Exercise")
                         .WithMany()
                         .HasForeignKey("ExerciseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("GoFit.Domain.Entities.Workout", "Workout")
@@ -326,8 +331,7 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                     b.HasOne("GoFit.Domain.Entities.Workout", "Workout")
                         .WithMany()
                         .HasForeignKey("WorkoutId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Athlete");
 

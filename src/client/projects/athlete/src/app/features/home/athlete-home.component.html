@@ -9,7 +9,7 @@
                 @if (workoutTrackingService.activeWorkout(); as active) {
                     <mat-card class="cursor-pointer hover:shadow-lg transition-shadow" [routerLink]="['/active-workout', active.id]">
                         <mat-card-content>
-                            <div class="font-medium">{{ active.workout.name }}</div>
+                            <div class="font-medium">{{ active.workoutName }}</div>
                             <div class="text-sm text-gray-500">In Progress &middot; {{ active.sets.length }} sets logged</div>
                         </mat-card-content>
                     </mat-card>

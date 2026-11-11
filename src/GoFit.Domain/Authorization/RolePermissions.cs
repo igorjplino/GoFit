@@ -21,7 +21,6 @@ public static class RolePermissions
             AppPermissions.Users.Edit,
             AppPermissions.Users.Disable,
             AppPermissions.RoleManagement.View,
-            AppPermissions.RoleManagement.ManageUserRoles,
             AppPermissions.RoleManagement.ManagePermissions,
             AppPermissions.Profile.View,
             AppPermissions.Profile.Edit

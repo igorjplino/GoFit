@@ -8,8 +8,8 @@ namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Dtos;
 public record WorkoutTrackingSummaryDto
 {
     public Guid Id { get; set; }
-    public Guid WorkoutId { get; set; }
-    public string? WorkoutName { get; set; }
+    public Guid? WorkoutId { get; set; }
+    public string WorkoutName { get; set; }
     public DateTime StartWorkoutDate { get; set; }
     public DateTime? EndWorkoutDate { get; set; }
     public DateTime? CancelledDate { get; set; }

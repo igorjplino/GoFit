@@ -98,7 +98,7 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                         column: x => x.ExerciseId,
                         principalTable: "Exercises",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_WorkoutExercises_Workouts_WorkoutId",
                         column: x => x.WorkoutId,
@@ -112,7 +112,8 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    WorkoutId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    WorkoutId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    WorkoutName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     AthleteId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     StartWorkoutDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndWorkoutDate = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -133,7 +134,7 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                         column: x => x.WorkoutId,
                         principalTable: "Workouts",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(

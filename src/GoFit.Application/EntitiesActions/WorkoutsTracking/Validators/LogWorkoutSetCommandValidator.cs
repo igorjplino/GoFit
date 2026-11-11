@@ -31,7 +31,9 @@ public class LogWorkoutSetCommandValidator : ActiveWorkoutTrackingCommandValidat
         if (tracking is null)
             return;
 
-        var workout = await _workoutRepository.GetWithDetailsAsync(tracking.WorkoutId);
+        var workout = tracking.WorkoutId is { } workoutId
+            ? await _workoutRepository.GetWithDetailsAsync(workoutId)
+            : null;
         var plannedSets = workout?.WorkoutExercises.Sum(o => o.Sets.Count) ?? 0;
 
         if (tracking.Sets.Count >= plannedSets)

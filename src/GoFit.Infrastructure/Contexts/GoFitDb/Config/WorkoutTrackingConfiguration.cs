@@ -15,10 +15,15 @@ public class WorkoutTrackingConfiguration : IEntityTypeConfiguration<WorkoutTrac
         builder.Property(o => o.Id)
             .ValueGeneratedOnAdd();
 
+        builder.Property(o => o.WorkoutName)
+            .IsRequired()
+            .HasMaxLength(100);
+
         builder.HasOne(o => o.Workout)
             .WithMany()
             .HasForeignKey(o => o.WorkoutId)
-            .IsRequired();
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne(o => o.Athlete)
             .WithMany()

@@ -13,7 +13,6 @@ export const Permissions = {
     },
     RoleManagement: {
         View: 'role:view',
-        ManageUserRoles: 'role:manage-user-roles',
         ManagePermissions: 'role:manage-permissions'
     },
     Training: {
@@ -51,7 +50,6 @@ export const PermissionCatalog: PermissionCatalogEntry[] = [
     { category: 'Users', key: Permissions.Users.Disable, label: 'Disable users' },
 
     { category: 'Roles & Permissions', key: Permissions.RoleManagement.View, label: 'View roles & permissions' },
-    { category: 'Roles & Permissions', key: Permissions.RoleManagement.ManageUserRoles, label: 'Manage user roles' },
     { category: 'Roles & Permissions', key: Permissions.RoleManagement.ManagePermissions, label: 'Manage role permissions' },
 
     { category: 'Training', key: Permissions.Training.ViewWorkouts, label: 'View workouts' },

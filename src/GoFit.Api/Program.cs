@@ -61,11 +61,6 @@ app.UseAuthentication()
         };
     });
 
-if (app.Environment.IsDevelopment())
-{
-
-}
-
 app.UseHangfireDashboard();
 app.RegisterAllRecurringJob();
 

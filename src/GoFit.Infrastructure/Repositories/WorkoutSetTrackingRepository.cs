@@ -32,28 +32,20 @@ public class WorkoutSetTrackingRepository : BaseRepository<WorkoutSetTracking>, 
     {
         // One transaction: a removal that renumbered only some of the remaining sets would leave duplicate
         // positions behind, and the n-th logged set would no longer pair with the n-th planned set.
+        // Disposing the transaction without committing rolls it back.
         await using var transaction = await Context.Database.BeginTransactionAsync();
 
-        try
+        await Context.WorkoutSetsTracking
+            .Where(x => x.Id == setId)
+            .ExecuteDeleteAsync();
+
+        foreach (var position in resequencedSets)
         {
             await Context.WorkoutSetsTracking
-                .Where(x => x.Id == setId)
-                .ExecuteDeleteAsync();
-
-            foreach (var position in resequencedSets)
-            {
-                await Context.WorkoutSetsTracking
-                    .Where(x => x.Id == position.SetId)
-                    .ExecuteUpdateAsync(set => set.SetProperty(x => x.Order, position.Order));
-            }
-
-            await transaction.CommitAsync();
+                .Where(x => x.Id == position.SetId)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.Order, position.Order));
         }
-        catch (Exception)
-        {
-            //TODO: handle and log error
-            await transaction.RollbackAsync();
-            throw;
-        }
+
+        await transaction.CommitAsync();
     }
 }

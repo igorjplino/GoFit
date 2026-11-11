@@ -14,7 +14,8 @@ public record ActiveWorkoutScreenResponse(WorkoutTrackingDto Tracking, WorkoutDt
 
 /// <summary>
 /// Screen endpoint: composes the two existing queries so the page renders from one response. Ownership and
-/// every other rule stay in those queries; either one coming back empty answers 404.
+/// every other rule stay in those queries; either one coming back empty answers 404, as does a tracking whose
+/// planned workout has been deleted.
 /// </summary>
 public class GetActiveWorkoutScreenEndpoint :
     BaseEndpoint<ActiveWorkoutScreenRequest, ActiveWorkoutScreenResponse?>
@@ -48,7 +49,10 @@ public class GetActiveWorkoutScreenEndpoint :
         WorkoutTrackingDto tracking,
         CancellationToken ct)
     {
-        Result<WorkoutDto?> workoutResult = await Mediator.Send(new GetWorkoutDtoByIdQuery(tracking.WorkoutId), ct);
+        if (tracking.WorkoutId is not { } workoutId)
+            return new Result<ActiveWorkoutScreenResponse?>();
+
+        Result<WorkoutDto?> workoutResult = await Mediator.Send(new GetWorkoutDtoByIdQuery(workoutId), ct);
 
         return workoutResult.Match<Result<ActiveWorkoutScreenResponse?>>(
             workout => workout is null ? new Result<ActiveWorkoutScreenResponse?>() : new ActiveWorkoutScreenResponse(tracking, workout),

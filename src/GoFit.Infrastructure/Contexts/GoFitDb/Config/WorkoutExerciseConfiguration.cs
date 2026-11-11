@@ -21,7 +21,8 @@ public class WorkoutExerciseConfiguration : IEntityTypeConfiguration<WorkoutExer
         builder.HasOne(o => o.Exercise)
             .WithMany()
             .HasForeignKey(o => o.ExerciseId)
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(o => o.Sets)
             .WithOne(o => o.WorkoutExercise)

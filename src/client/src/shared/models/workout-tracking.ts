@@ -8,8 +8,10 @@ export type WorkoutSetTracking = {
 
 export type WorkoutTracking = {
     id: string;
-    workoutId: string;
-    workout: Workout;
+    /** Null once the planned workout has been deleted; the tracking keeps its name. */
+    workoutId: string | null;
+    workoutName: string;
+    workout: Workout | null;
     startWorkoutDate: string;
     endWorkoutDate?: string | null;
     cancelledDate?: string | null;
@@ -29,8 +31,8 @@ export type WorkoutSetRequest = {
 
 export type WorkoutTrackingSummary = {
     id: string;
-    workoutId: string;
-    workoutName?: string | null;
+    workoutId: string | null;
+    workoutName: string;
     startWorkoutDate: string;
     endWorkoutDate?: string | null;
     cancelledDate?: string | null;
