@@ -5,8 +5,9 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace GoFit.Application.Common.PipelineBehaviours;
-public class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, Result<TResponse>>
+public class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
+    where TResponse : IResultOf<TResponse>
 {
     private readonly ILogger<ValidationBehaviour<TRequest, TResponse>> _logger;
     private readonly IEnumerable<IValidator<TRequest>> _validators;
@@ -19,9 +20,9 @@ public class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TReque
         _validators = validators;
     }
 
-    public async Task<Result<TResponse>> Handle(
+    public async Task<TResponse> Handle(
         TRequest request,
-        RequestHandlerDelegate<Result<TResponse>> next,
+        RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
         _logger.ExecutingCommand(request.GetType().FullName);
@@ -43,8 +44,7 @@ public class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TReque
             if (failures.Count > 0)
             {
                 _logger.CommandIsInvalid(request.GetType().FullName, failures.Count);
-                return new ValidationException(failures);
-
+                return TResponse.FromError(new ValidationException(failures));
             }
         }
 

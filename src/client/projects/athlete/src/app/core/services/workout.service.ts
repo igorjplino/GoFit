@@ -12,18 +12,18 @@ export class WorkoutService {
   constructor(private http: HttpClient) {}
 
   getById(id: string) {
-    return this.http.get<Workout>(this.baseUrl + 'workout/' + id);
+    return this.http.get<Workout>(this.baseUrl + 'athlete/workouts/' + id);
   }
 
   update(id: string, payload: UpdateWorkoutRequest) {
-    return this.http.put<void>(this.baseUrl + 'workout/' + id, payload);
+    return this.http.put<void>(this.baseUrl + 'athlete/workouts/' + id, payload);
   }
 
   create(payload: CreateWorkoutRequest) {
-    return this.http.post<string>(this.baseUrl + 'workout', payload);
+    return this.http.post<string>(this.baseUrl + 'athlete/workouts', payload);
   }
 
   delete(id: string) {
-    return this.http.delete<void>(this.baseUrl + 'workout/' + id);
+    return this.http.delete<void>(this.baseUrl + 'athlete/workouts/' + id);
   }
 }

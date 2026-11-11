@@ -1,6 +1,4 @@
 using FastEndpoints;
-using FluentValidation;
-using FluentValidation.Results;
 using GoFit.Api.Extensions;
 using GoFit.Application.Common;
 using MediatR;
@@ -50,22 +48,8 @@ public abstract class BaseEndpointWithoutRequest<TResponse>
 
     private async Task MapFailResponse(Exception ex, CancellationToken ct)
     {
-        switch (ex)
-        {
-            case ValidationException validationFailure:
-                ValidationFailures.AddRange(validationFailure.Errors);
-                break;
-            default:
-                Logger.NotMappedFailResponse(ex);
+        var statusCode = ResultFailureMapper.Map(ex, ValidationFailures, Logger);
 
-                ValidationFailures.Add(new ValidationFailure
-                {
-                    PropertyName = "Unexpected",
-                    ErrorMessage = "An unexpected error occurred"
-                });
-                break;
-        }
-
-        await Send.ErrorsAsync(cancellation: ct);
+        await Send.ErrorsAsync(statusCode, ct);
     }
 }

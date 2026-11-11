@@ -4,9 +4,7 @@ using MediatR;
 
 namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Commands;
 
-public record FinishWorkoutTrackingCommand(
-    Guid WorkoutsTrackingId,
-    string AppUserId = "")
+public record FinishWorkoutTrackingCommand(Guid WorkoutsTrackingId)
     : IRequest<Result<Guid>>, IWorkoutTrackingCommand
 { }
 

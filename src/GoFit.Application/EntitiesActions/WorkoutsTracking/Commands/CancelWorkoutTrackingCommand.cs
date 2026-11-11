@@ -4,9 +4,7 @@ using MediatR;
 
 namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Commands;
 
-public record CancelWorkoutTrackingCommand(
-    Guid WorkoutsTrackingId,
-    string AppUserId = "")
+public record CancelWorkoutTrackingCommand(Guid WorkoutsTrackingId)
     : IRequest<Result<Guid>>, IWorkoutTrackingCommand
 { }
 

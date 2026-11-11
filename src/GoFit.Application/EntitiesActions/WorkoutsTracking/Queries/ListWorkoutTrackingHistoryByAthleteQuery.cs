@@ -1,37 +1,39 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.WorkoutsTracking.Dtos;
+using GoFit.Application.Interfaces.Services;
 using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
 using MediatR;
 
 namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Queries;
 
-public record ListWorkoutTrackingHistoryByAthleteQuery(string AppUserId)
-    : IRequest<Result<List<WorkoutTrackingSummaryDto>>>
+public record ListWorkoutTrackingHistoryByAthleteQuery
+    : IRequest<Result<List<WorkoutTrackingSummaryDto>>>, IRequireActor
 { }
 
 public class ListWorkoutTrackingHistoryByAthleteQueryHandler
     : IRequestHandler<ListWorkoutTrackingHistoryByAthleteQuery, Result<List<WorkoutTrackingSummaryDto>>>
 {
     private readonly IWorkoutTrackingRepository _workoutTrackingRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
     public ListWorkoutTrackingHistoryByAthleteQueryHandler(
         IWorkoutTrackingRepository workoutTrackingRepository,
-        IAthleteRepository athleteRepository)
+        ICurrentActor currentActor)
     {
         _workoutTrackingRepository = workoutTrackingRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<List<WorkoutTrackingSummaryDto>>> Handle(ListWorkoutTrackingHistoryByAthleteQuery request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        if (athlete is null)
+        if (athleteId is null)
             return Enumerable.Empty<WorkoutTrackingSummaryDto>().ToList();
 
-        List<WorkoutTracking> history = await _workoutTrackingRepository.ListHistoryByAthleteIdAsync(athlete.Id);
+        List<WorkoutTracking> history = await _workoutTrackingRepository.ListHistoryByAthleteIdAsync(athleteId.Value);
 
         if (history is null)
             return Enumerable.Empty<WorkoutTrackingSummaryDto>().ToList();

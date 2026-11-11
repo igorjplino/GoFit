@@ -9,9 +9,6 @@ public class UpdateWorkoutCommandValidator : AbstractValidator<UpdateWorkoutComm
 {
     public UpdateWorkoutCommandValidator(IExerciseRepository exerciseRepository)
     {
-        RuleFor(x => x.AppUserId)
-            .NotEmpty();
-
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)

@@ -2,34 +2,37 @@
 using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Dtos;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.WorkoutPlans.Commands;
 
 public record CreateWorkoutPlanCommand(
-    string AppUserId,
     string Title,
     string? Description,
     IEnumerable<WorkoutDto> Workouts)
-    : IRequest<Result<Guid>>
+    : IRequest<Result<Guid>>, IRequireAthlete
 { }
 
 public class CreateWorkoutPlanCommandHandler : IRequestHandler<CreateWorkoutPlanCommand, Result<Guid>>
 {
     private readonly IWorkoutPlanRepository _workoutPlanRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
-    public CreateWorkoutPlanCommandHandler(IWorkoutPlanRepository workoutPlanRepository, IAthleteRepository athleteRepository)
+    public CreateWorkoutPlanCommandHandler(IWorkoutPlanRepository workoutPlanRepository, ICurrentActor currentActor)
     {
         _workoutPlanRepository = workoutPlanRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<Guid>> Handle(CreateWorkoutPlanCommand request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        // Non-null because the command is IRequireAthlete: AuthorizationBehaviour has already answered 403
+        // if the account has no athlete.
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        var workoutPlan = ToModel(request, athlete!.Id);
+        var workoutPlan = ToModel(request, athleteId!.Value);
 
         return await _workoutPlanRepository.CreateAsync(workoutPlan);
     }

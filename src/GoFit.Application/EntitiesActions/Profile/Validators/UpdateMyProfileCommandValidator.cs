@@ -9,9 +9,6 @@ public class UpdateMyProfileCommandValidator : AbstractValidator<UpdateMyProfile
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.AppUserId)
-            .NotEmpty();
-
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)

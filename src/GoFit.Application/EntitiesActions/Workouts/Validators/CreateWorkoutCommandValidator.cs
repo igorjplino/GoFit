@@ -2,25 +2,23 @@ using FluentValidation;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Validators;
 using GoFit.Application.EntitiesActions.Workouts.Commands;
 using GoFit.Application.Interfaces;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.Workouts.Validators;
 internal class CreateWorkoutCommandValidator : AbstractValidator<CreateWorkoutCommand>
 {
     private readonly IWorkoutPlanRepository _workoutPlanRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
     public CreateWorkoutCommandValidator(
         IWorkoutPlanRepository workoutPlanRepository,
-        IAthleteRepository athleteRepository,
+        ICurrentActor currentActor,
         IExerciseRepository exerciseRepository)
     {
         _workoutPlanRepository = workoutPlanRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
 
         RuleLevelCascadeMode = CascadeMode.Stop;
-
-        RuleFor(x => x.AppUserId)
-            .NotEmpty();
 
         RuleFor(x => x)
             .MustAsync(BelongToCallingAthlete).WithMessage("Workout plan not found.");
@@ -44,12 +42,14 @@ internal class CreateWorkoutCommandValidator : AbstractValidator<CreateWorkoutCo
             .SetValidator(new WorkoutExerciseDtoValidator(exerciseRepository));
     }
 
+    // Stays a validation failure rather than a 403: the message deliberately reports "not found" so the
+    // caller cannot probe which workout plan ids exist.
     private async Task<bool> BelongToCallingAthlete(CreateWorkoutCommand command, CancellationToken ct)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(command.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(ct);
 
         var plan = await _workoutPlanRepository.GetAsync(command.WorkoutPlanId);
 
-        return plan is not null && athlete is not null && plan.AthleteId == athlete.Id;
+        return plan is not null && athleteId is not null && plan.AthleteId == athleteId;
     }
 }

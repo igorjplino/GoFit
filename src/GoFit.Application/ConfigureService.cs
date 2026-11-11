@@ -1,20 +1,10 @@
-using FluentValidation;
-using MediatR;
+﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.Common.PipelineBehaviours;
-using GoFit.Application.EntitiesActions.Athletes.Commands;
-using GoFit.Application.EntitiesActions.Athletes.Dtos;
-using GoFit.Application.EntitiesActions.Exercises.Commands;
-using GoFit.Application.EntitiesActions.Profile.Commands;
-using GoFit.Application.EntitiesActions.Profile.Dtos;
-using GoFit.Application.Common;
-using GoFit.Application.EntitiesActions.WorkoutPlans.Commands;
-using GoFit.Application.EntitiesActions.Workouts.Commands;
+using GoFit.Application.EntitiesActions.WorkoutsTracking.Authorization;
 using GoFit.Application.EntitiesActions.WorkoutsTracking.Commands;
-using GoFit.Application.EntitiesActions.WorkoutsTracking.Dtos;
-using GoFit.Application.EntitiesActions.Users.Commands;
-using GoFit.Application.Interfaces.Jobs;
 using GoFit.Application.Interfaces.Services;
 using GoFit.Application.Services;
 
@@ -26,35 +16,20 @@ public static class ConfigureService
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
         services.AddMediatR(cfg => {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
-            cfg.AddValidation<CreateExerciseCommand, Guid>();
-            cfg.AddValidation<UpdateExerciseCommand, UpdateExerciseCommand>();
-            cfg.AddValidation<DeleteExerciseCommand, Guid>();
-            cfg.AddValidation<CreateWorkoutCommand, Guid>();
-            cfg.AddValidation<CreateWorkoutPlanCommand, Guid>();
-            cfg.AddValidation<UpdateWorkoutPlanCommand, Guid?>();
-            cfg.AddValidation<UpdateWorkoutCommand, Guid?>();
-            cfg.AddValidation<StartWorkoutTrackingCommand, Guid>();
-            cfg.AddValidation<LogWorkoutSetCommand, WorkoutTrackingDto>();
-            cfg.AddValidation<UpdateWorkoutSetCommand, WorkoutTrackingDto>();
-            cfg.AddValidation<RemoveWorkoutSetCommand, WorkoutTrackingDto>();
-            cfg.AddValidation<FinishWorkoutTrackingCommand, Guid>();
-            cfg.AddValidation<CancelWorkoutTrackingCommand, Guid>();
-            cfg.AddValidation<UpdateUserRoleCommand, string>();
-            cfg.AddValidation<CreateAthleteCommand, Guid>();
-            cfg.AddValidation<RegisterAthleteCommand, RegisteredAthleteDto>();
-            cfg.AddValidation<UpdateMyProfileCommand, ProfileDto>();
-            cfg.AddValidation<ChangeMyPasswordCommand, bool>();
+
+            // Registration order is pipeline order. Both behaviours are open-generic because every request in
+            // this assembly returns a Result<T>, so a new command is covered without registering it here.
+            cfg.AddOpenBehavior(typeof(AuthorizationBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(ValidationBehaviour<,>));
         });
+
+        // One open registration covers every IWorkoutTrackingCommand: the container skips an open
+        // implementation whose constraint the request type does not satisfy (guarded by DependencyInjectionTests).
+        services.AddScoped(typeof(IRequestAuthorizer<>), typeof(WorkoutTrackingOwnershipAuthorizer<>));
+        services.AddScoped<IRequestAuthorizer<StartWorkoutTrackingCommand>, StartWorkoutTrackingAuthorizer>();
 
         services.AddScoped<IAuthorizationService, AuthorizationService>();
 
         return services;
-    }
-
-    private static MediatRServiceConfiguration AddValidation<TRequest, TResponse>(
-        this MediatRServiceConfiguration config) where TRequest : notnull
-    {
-        return config
-            .AddBehavior<IPipelineBehavior<TRequest, Result<TResponse>>, ValidationBehaviour<TRequest, TResponse>>();
     }
 }

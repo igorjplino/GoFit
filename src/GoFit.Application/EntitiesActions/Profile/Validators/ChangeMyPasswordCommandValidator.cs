@@ -9,9 +9,6 @@ public class ChangeMyPasswordCommandValidator : AbstractValidator<ChangeMyPasswo
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.AppUserId)
-            .NotEmpty();
-
         RuleFor(x => x.CurrentPassword)
             .NotEmpty();
 

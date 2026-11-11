@@ -9,8 +9,7 @@ public record UpdateWorkoutSetCommand(
     Guid WorkoutsTrackingId,
     int Order,
     int Repetitions,
-    float Weight,
-    string AppUserId = "")
+    float Weight)
     : IRequest<Result<WorkoutTrackingDto>>, IWorkoutTrackingCommand
 { }
 

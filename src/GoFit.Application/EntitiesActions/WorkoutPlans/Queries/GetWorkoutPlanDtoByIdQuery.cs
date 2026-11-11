@@ -3,29 +3,31 @@ using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Dtos;
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.WorkoutPlans.Queries;
 
-public record GetWorkoutPlanDtoByIdQuery(Guid Id, string AppUserId = "")
-    : IRequest<Result<WorkoutPlanDto?>>
+public record GetWorkoutPlanDtoByIdQuery(Guid Id)
+    : IRequest<Result<WorkoutPlanDto?>>, IRequireActor
 { }
 
 public class GetWorkoutPlanDtoByIdQueryHandler : IRequestHandler<GetWorkoutPlanDtoByIdQuery, Result<WorkoutPlanDto?>>
 {
     private readonly IWorkoutPlanRepository _workoutPlanRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
-    public GetWorkoutPlanDtoByIdQueryHandler(IWorkoutPlanRepository workoutPlanRepository, IAthleteRepository athleteRepository)
+    public GetWorkoutPlanDtoByIdQueryHandler(IWorkoutPlanRepository workoutPlanRepository, ICurrentActor currentActor)
     {
         _workoutPlanRepository = workoutPlanRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<WorkoutPlanDto?>> Handle(GetWorkoutPlanDtoByIdQuery request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        if (athlete is null)
+        if (athleteId is null)
             return default;
 
         WorkoutPlan? workoutPlan = await _workoutPlanRepository.GetPlanWithDetailsAsync(request.Id);
@@ -33,7 +35,7 @@ public class GetWorkoutPlanDtoByIdQueryHandler : IRequestHandler<GetWorkoutPlanD
         if (workoutPlan is null)
             return default;
 
-        if (workoutPlan.AthleteId != athlete.Id)
+        if (workoutPlan.AthleteId != athleteId)
             return default;
 
         return ToDto(workoutPlan);

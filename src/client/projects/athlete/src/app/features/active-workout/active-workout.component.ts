@@ -9,7 +9,6 @@ import { MatInput } from '@angular/material/input';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { WorkoutTrackingService } from '../../core/services/workout-tracking.service';
-import { WorkoutService } from '../../core/services/workout.service';
 import { SnackbarService } from '@gofit/shared/services/snackbar.service';
 import { ConfirmDialogComponent } from '@gofit/shared/components/confirm-dialog/confirm-dialog.component';
 import { Workout } from '@gofit/shared/models/workout-plan';
@@ -55,7 +54,6 @@ export class ActiveWorkoutComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
   private workoutTrackingService = inject(WorkoutTrackingService);
-  private workoutService = inject(WorkoutService);
   private dialog = inject(MatDialog);
   private snack = inject(SnackbarService);
   private fb = inject(FormBuilder);
@@ -322,13 +320,10 @@ export class ActiveWorkoutComponent implements OnInit {
       return;
     }
 
-    this.workoutTrackingService.getById(this.trackingId).subscribe({
-      next: tracking => {
-        this.tracking.set(tracking);
-
-        this.workoutService.getById(tracking.workoutId).subscribe({
-          next: workout => this.plannedWorkout.set(workout)
-        });
+    this.workoutTrackingService.getScreen(this.trackingId).subscribe({
+      next: screen => {
+        this.tracking.set(screen.tracking);
+        this.plannedWorkout.set(screen.workout);
       }
     });
   }

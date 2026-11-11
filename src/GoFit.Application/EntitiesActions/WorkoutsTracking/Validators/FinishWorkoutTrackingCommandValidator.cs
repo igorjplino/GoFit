@@ -5,9 +5,8 @@ namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Validators;
 public class FinishWorkoutTrackingCommandValidator : ActiveWorkoutTrackingCommandValidator<FinishWorkoutTrackingCommand>
 {
     public FinishWorkoutTrackingCommandValidator(
-        IWorkoutTrackingRepository workoutTrackingRepository,
-        IAthleteRepository athleteRepository)
-        : base(workoutTrackingRepository, athleteRepository)
+        IWorkoutTrackingRepository workoutTrackingRepository)
+        : base(workoutTrackingRepository)
     { }
 
     protected override string AlreadyFinishedMessage => "This workout has already been finished.";

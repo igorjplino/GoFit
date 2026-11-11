@@ -1,31 +1,38 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.Profile.Dtos;
 using GoFit.Application.Interfaces;
+using GoFit.Application.Interfaces.Services;
 using GoFit.Domain.Entities.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
 namespace GoFit.Application.EntitiesActions.Profile.Commands;
 
-public record UpdateMyProfileCommand(string Name, string AppUserId = "") : IRequest<Result<ProfileDto>>
+public record UpdateMyProfileCommand(string Name) : IRequest<Result<ProfileDto>>, IRequireActor
 { }
 
 public class UpdateMyProfileCommandHandler : IRequestHandler<UpdateMyProfileCommand, Result<ProfileDto>>
 {
     private readonly IAthleteRepository _athleteRepository;
     private readonly UserManager<AppUser> _userManager;
+    private readonly ICurrentActor _currentActor;
 
     public UpdateMyProfileCommandHandler(
         IAthleteRepository athleteRepository,
-        UserManager<AppUser> userManager)
+        UserManager<AppUser> userManager,
+        ICurrentActor currentActor)
     {
         _athleteRepository = athleteRepository;
         _userManager = userManager;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<ProfileDto>> Handle(UpdateMyProfileCommand request, CancellationToken cancellationToken)
     {
-        AppUser? user = await _userManager.FindByIdAsync(request.AppUserId);
+        var appUserId = _currentActor.RequireUserId();
+
+        AppUser? user = await _userManager.FindByIdAsync(appUserId);
 
         if (user is null)
         {
@@ -38,7 +45,7 @@ public class UpdateMyProfileCommandHandler : IRequestHandler<UpdateMyProfileComm
         // databases with no shared transaction, so the athlete row is written first: its Name column
         // carries the stricter constraints, and the read path sources the name from AppUser. If the
         // identity write below fails, nothing the user can see has changed and a retry reconciles both.
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athlete = await _athleteRepository.GetByAppUserIdAsync(appUserId);
 
         if (athlete is not null)
         {

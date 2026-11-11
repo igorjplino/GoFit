@@ -19,6 +19,14 @@ public class AthleteConfiguration : IEntityTypeConfiguration<Athlete>
             .IsRequired()
             .HasMaxLength(200);
 
+        // Matches the length of AspNetUsers.Id in the identity database.
+        builder.Property(o => o.AppUserId)
+            .IsRequired()
+            .HasMaxLength(450);
+
+        builder.HasIndex(o => o.AppUserId)
+            .IsUnique();
+
         builder.HasMany(x => x.WorkoutPlans)
             .WithOne(x => x.Athlete)
             .HasForeignKey(x => x.AthleteId)

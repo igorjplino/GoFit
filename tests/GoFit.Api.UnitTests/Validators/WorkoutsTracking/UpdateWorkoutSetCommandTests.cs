@@ -7,29 +7,21 @@ using GoFit.Domain.Entities;
 namespace GoFit.Api.UnitTests.Validators.WorkoutsTracking;
 public class UpdateWorkoutSetCommandTests
 {
-    private const string ValidAppUserId = "app-user-1";
     private static readonly Guid AthleteId = Guid.NewGuid();
 
     private readonly UpdateWorkoutSetCommandValidator _validator;
 
     private readonly MockRepository _mockRepository;
     private readonly Mock<IWorkoutTrackingRepository> _workoutTrackingRepositoryMock;
-    private readonly Mock<IAthleteRepository> _athleteRepositoryMock;
 
     public UpdateWorkoutSetCommandTests()
     {
         _mockRepository = new MockRepository(MockBehavior.Loose);
 
         _workoutTrackingRepositoryMock = _mockRepository.Create<IWorkoutTrackingRepository>();
-        _athleteRepositoryMock = _mockRepository.Create<IAthleteRepository>();
-
-        _athleteRepositoryMock
-            .Setup(x => x.GetByAppUserIdAsync(ValidAppUserId))
-            .ReturnsAsync(new Athlete { Id = AthleteId, Name = "Test Athlete" });
 
         _validator = new UpdateWorkoutSetCommandValidator(
-            _workoutTrackingRepositoryMock.Object,
-            _athleteRepositoryMock.Object);
+            _workoutTrackingRepositoryMock.Object);
     }
 
     [Fact]
@@ -38,7 +30,7 @@ public class UpdateWorkoutSetCommandTests
     {
         var tracking = SetupTracking(loggedSets: 2);
 
-        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 2, Repetitions: 10, Weight: 20, AppUserId: ValidAppUserId);
+        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 2, Repetitions: 10, Weight: 20);
 
         var result = await _validator.TestValidateAsync(command);
 
@@ -51,7 +43,7 @@ public class UpdateWorkoutSetCommandTests
     {
         var tracking = SetupTracking(loggedSets: 2);
 
-        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 0, Repetitions: 0, Weight: 20, AppUserId: ValidAppUserId);
+        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 0, Repetitions: 0, Weight: 20);
 
         var result = await _validator.TestValidateAsync(command);
 
@@ -59,12 +51,12 @@ public class UpdateWorkoutSetCommandTests
     }
 
     [Fact]
-    [Trait("WorkoutTracking", "Ownership")]
+    [Trait("WorkoutTracking", "Lifecycle")]
     public async Task WhenTrackingAlreadyCancelled_ShouldFail()
     {
         var tracking = SetupTracking(loggedSets: 2, cancelledDate: DateTime.UtcNow);
 
-        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 0, Repetitions: 10, Weight: 20, AppUserId: ValidAppUserId);
+        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 0, Repetitions: 10, Weight: 20);
 
         var result = await _validator.TestValidateAsync(command);
 
@@ -78,7 +70,7 @@ public class UpdateWorkoutSetCommandTests
     {
         var tracking = SetupTracking(loggedSets: 2);
 
-        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 1, Repetitions: 12, Weight: 25, AppUserId: ValidAppUserId);
+        var command = new UpdateWorkoutSetCommand(tracking.Id, Order: 1, Repetitions: 12, Weight: 25);
 
         var result = await _validator.TestValidateAsync(command);
 

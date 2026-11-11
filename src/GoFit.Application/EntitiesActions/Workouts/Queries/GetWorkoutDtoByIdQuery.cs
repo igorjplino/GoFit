@@ -1,5 +1,7 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Dtos;
+using GoFit.Application.Interfaces.Services;
 using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
 using MediatR;
@@ -7,26 +9,26 @@ using WorkoutDto = GoFit.Application.EntitiesActions.Workouts.Dtos.WorkoutDto;
 
 namespace GoFit.Application.EntitiesActions.Workouts.Queries;
 
-public record GetWorkoutDtoByIdQuery(Guid Id, string AppUserId = "")
-    : IRequest<Result<WorkoutDto?>>
+public record GetWorkoutDtoByIdQuery(Guid Id)
+    : IRequest<Result<WorkoutDto?>>, IRequireActor
 { }
 
 public class GetWorkoutDtoByIdQueryHandler : IRequestHandler<GetWorkoutDtoByIdQuery, Result<WorkoutDto?>>
 {
     private readonly IWorkoutRepository _workoutRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
-    public GetWorkoutDtoByIdQueryHandler(IWorkoutRepository workoutRepository, IAthleteRepository athleteRepository)
+    public GetWorkoutDtoByIdQueryHandler(IWorkoutRepository workoutRepository, ICurrentActor currentActor)
     {
         _workoutRepository = workoutRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<WorkoutDto?>> Handle(GetWorkoutDtoByIdQuery request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        if (athlete is null)
+        if (athleteId is null)
             return default;
 
         Workout? workout = await _workoutRepository.GetWithDetailsAsync(request.Id);
@@ -34,7 +36,7 @@ public class GetWorkoutDtoByIdQueryHandler : IRequestHandler<GetWorkoutDtoByIdQu
         if (workout is null)
             return default;
 
-        if (workout.WorkoutPlan.AthleteId != athlete.Id)
+        if (workout.WorkoutPlan.AthleteId != athleteId)
             return default;
 
         return ToDto(workout);

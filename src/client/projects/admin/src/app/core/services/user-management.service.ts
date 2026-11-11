@@ -12,10 +12,10 @@ export class UserManagementService {
   constructor(private http: HttpClient) { }
 
   getUsers() {
-    return this.http.get<UserSummary[]>(this.baseUrl + 'user');
+    return this.http.get<UserSummary[]>(this.baseUrl + 'admin/users');
   }
 
   updateUserRole(userId: string, role: string) {
-    return this.http.put(this.baseUrl + 'user/' + userId + '/role', { role });
+    return this.http.put(this.baseUrl + 'admin/users/' + userId + '/role', { role });
   }
 }

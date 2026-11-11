@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Exercise } from '@gofit/shared/models/exercise';
 import { ExerciseService } from '@gofit/shared/services/exercise.service';
+import { AdminExerciseService } from '../../core/services/admin-exercise.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCard } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
@@ -23,6 +24,7 @@ export class ExerciseDetailsComponent {
   deleting = false;
 
   private exerciseService = inject(ExerciseService);
+  private adminExerciseService = inject(AdminExerciseService);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(MatDialog);
@@ -66,7 +68,7 @@ export class ExerciseDetailsComponent {
 
       this.deleting = true;
 
-      this.exerciseService.deleteExercise(this.exercise.id).subscribe({
+      this.adminExerciseService.deleteExercise(this.exercise.id).subscribe({
         next: () => {
           this.snack.success('Exercise deleted');
           this.router.navigateByUrl('/exercise');

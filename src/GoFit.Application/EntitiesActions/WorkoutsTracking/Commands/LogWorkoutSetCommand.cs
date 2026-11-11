@@ -9,8 +9,7 @@ namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Commands;
 public record LogWorkoutSetCommand(
     Guid WorkoutsTrackingId,
     int Repetitions,
-    float Weight,
-    string AppUserId = "")
+    float Weight)
     : IRequest<Result<WorkoutTrackingDto>>, IWorkoutTrackingCommand
 { }
 

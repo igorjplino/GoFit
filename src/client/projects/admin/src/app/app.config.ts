@@ -9,6 +9,8 @@ import { loadingInterceptor } from '@gofit/shared/interceptors/loading.intercept
 import { InitService } from '@gofit/shared/services/init.service';
 import { lastValueFrom } from 'rxjs';
 import { authInterceptor } from '@gofit/shared/interceptors/auth.interceptor';
+import { APP_ROLE } from '@gofit/shared/constants/app-role';
+import { AppRoles } from '@gofit/shared/constants/roles';
 
 function initializeApp(initService: InitService) {
   return () => lastValueFrom(initService.init());
@@ -19,6 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideAnimationsAsync(),
+    { provide: APP_ROLE, useValue: AppRoles.Admin },
     provideHttpClient(withInterceptors([
       errorInterceptor,
       loadingInterceptor,

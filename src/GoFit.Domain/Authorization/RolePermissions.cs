@@ -9,7 +9,23 @@ public static class RolePermissions
 {
     private static readonly IReadOnlyDictionary<string, string[]> Map = new Dictionary<string, string[]>
     {
-        [AppRoles.Admin] = AppPermissions.All.ToArray(),
+        // Admins manage the platform; training is the Athlete app's audience, so it is not granted here.
+        [AppRoles.Admin] = new[]
+        {
+            AppPermissions.Exercises.View,
+            AppPermissions.Exercises.Create,
+            AppPermissions.Exercises.Edit,
+            AppPermissions.Exercises.Delete,
+            AppPermissions.Users.View,
+            AppPermissions.Users.Create,
+            AppPermissions.Users.Edit,
+            AppPermissions.Users.Disable,
+            AppPermissions.RoleManagement.View,
+            AppPermissions.RoleManagement.ManageUserRoles,
+            AppPermissions.RoleManagement.ManagePermissions,
+            AppPermissions.Profile.View,
+            AppPermissions.Profile.Edit
+        },
 
         [AppRoles.Athlete] = new[]
         {

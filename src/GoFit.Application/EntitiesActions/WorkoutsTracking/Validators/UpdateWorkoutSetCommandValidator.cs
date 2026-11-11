@@ -6,9 +6,8 @@ namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Validators;
 public class UpdateWorkoutSetCommandValidator : ActiveWorkoutTrackingCommandValidator<UpdateWorkoutSetCommand>
 {
     public UpdateWorkoutSetCommandValidator(
-        IWorkoutTrackingRepository workoutTrackingRepository,
-        IAthleteRepository athleteRepository)
-        : base(workoutTrackingRepository, athleteRepository)
+        IWorkoutTrackingRepository workoutTrackingRepository)
+        : base(workoutTrackingRepository)
     {
         RuleFor(x => x.Repetitions)
             .GreaterThan(0);

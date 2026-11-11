@@ -1,31 +1,32 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.Profile.Dtos;
+using GoFit.Application.Interfaces.Services;
 using GoFit.Domain.Entities.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
 namespace GoFit.Application.EntitiesActions.Profile.Queries;
 
-public record GetMyProfileQuery(string AppUserId) : IRequest<Result<ProfileDto>>
+public record GetMyProfileQuery : IRequest<Result<ProfileDto>>, IRequireActor
 { }
 
 public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, Result<ProfileDto>>
 {
     private readonly UserManager<AppUser> _userManager;
+    private readonly ICurrentActor _currentActor;
 
-    public GetMyProfileQueryHandler(UserManager<AppUser> userManager)
+    public GetMyProfileQueryHandler(UserManager<AppUser> userManager, ICurrentActor currentActor)
     {
         _userManager = userManager;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<ProfileDto>> Handle(GetMyProfileQuery request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.AppUserId))
-        {
-            return default;
-        }
+        var appUserId = _currentActor.RequireUserId();
 
-        AppUser? user = await _userManager.FindByIdAsync(request.AppUserId);
+        AppUser? user = await _userManager.FindByIdAsync(appUserId);
 
         if (user is null)
         {

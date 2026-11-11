@@ -12,18 +12,18 @@ export class WorkoutPlanService {
   constructor(private http: HttpClient) {}
 
   create(payload: CreateWorkoutPlanRequest) {
-    return this.http.post<string>(this.baseUrl + 'workoutplan', payload);
+    return this.http.post<string>(this.baseUrl + 'athlete/workout-plans', payload);
   }
 
   getById(id: string) {
-    return this.http.get<WorkoutPlan>(this.baseUrl + 'workoutplan/' + id);
+    return this.http.get<WorkoutPlan>(this.baseUrl + 'athlete/workout-plans/' + id);
   }
 
   listMine() {
-    return this.http.get<WorkoutPlan[]>(this.baseUrl + 'workoutplan/mine');
+    return this.http.get<WorkoutPlan[]>(this.baseUrl + 'athlete/workout-plans');
   }
 
   update(id: string, payload: UpdateWorkoutPlanRequest) {
-    return this.http.put<string>(this.baseUrl + 'workoutplan/' + id, payload);
+    return this.http.put<string>(this.baseUrl + 'athlete/workout-plans/' + id, payload);
   }
 }

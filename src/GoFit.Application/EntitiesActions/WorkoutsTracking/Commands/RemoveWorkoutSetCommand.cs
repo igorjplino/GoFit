@@ -9,8 +9,7 @@ namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Commands;
 
 public record RemoveWorkoutSetCommand(
     Guid WorkoutsTrackingId,
-    int Order,
-    string AppUserId = "")
+    int Order)
     : IRequest<Result<WorkoutTrackingDto>>, IWorkoutTrackingCommand
 { }
 

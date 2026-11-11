@@ -1,4 +1,5 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Dtos;
 using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
@@ -8,10 +9,9 @@ namespace GoFit.Application.EntitiesActions.Workouts.Commands;
 
 public record CreateWorkoutCommand(
     Guid WorkoutPlanId,
-    string AppUserId,
     string Name,
     string? Description,
-    IEnumerable<WorkoutExerciseDto> WorkoutExercises) : IRequest<Result<Guid>>
+    IEnumerable<WorkoutExerciseDto> WorkoutExercises) : IRequest<Result<Guid>>, IRequireActor
 { }
 
 public class CreateWorkoutCommandHandler : IRequestHandler<CreateWorkoutCommand, Result<Guid>>

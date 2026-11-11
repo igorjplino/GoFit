@@ -20,4 +20,16 @@ public static partial class ApplicationLogsExtention
         Message = "Command '{commandName}' is not valid for execution, total errors found: {totalErrors}")]
     public static partial void CommandIsInvalid(
         this ILogger logger, string commandName, int totalErrors);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Request '{requestName}' needs an actor but none could be resolved")]
+    public static partial void RequestHasNoActor(
+        this ILogger logger, string requestName);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Request '{requestName}' was forbidden: {reason}")]
+    public static partial void RequestForbidden(
+        this ILogger logger, string requestName, string reason);
 }

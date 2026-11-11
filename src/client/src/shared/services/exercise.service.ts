@@ -4,6 +4,7 @@ import { Pagination } from '../models/pagination';
 import { Exercise } from '../models/exercise';
 import { environment } from '@gofit/shared/environments/environment';
 
+// Read-only exercise catalog, available to any signed-in user. Writes live in the admin app.
 @Injectable({
   providedIn: 'root'
 })
@@ -13,7 +14,7 @@ export class ExerciseService {
   constructor(private http: HttpClient) {}
 
   getExercise(id: string) {
-    return this.http.get<Exercise>(this.baseUrl + 'exercise/' + id);
+    return this.http.get<Exercise>(this.baseUrl + 'exercises/' + id);
   }
 
   getExercises(params?: { pageNumber?: number; pageSize?: number; name?: string }) {
@@ -29,14 +30,6 @@ export class ExerciseService {
       httpParams = httpParams.set('name', params.name);
     }
 
-    return this.http.get<Pagination<Exercise>>(this.baseUrl + 'exercise', { params: httpParams });
-  }
-
-  createExercise(exercise: { name: string; description: string | null }) {
-    return this.http.post<string>(this.baseUrl + 'exercise', exercise);
-  }
-
-  deleteExercise(id: string) {
-    return this.http.delete(this.baseUrl + 'exercise/' + id);
+    return this.http.get<Pagination<Exercise>>(this.baseUrl + 'exercises', { params: httpParams });
   }
 }

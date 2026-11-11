@@ -1,28 +1,30 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.Interfaces;
+using GoFit.Application.Interfaces.Services;
 using MediatR;
 
 namespace GoFit.Application.EntitiesActions.Workouts.Commands;
 
-public record DeleteWorkoutCommand(Guid WorkoutId, string AppUserId) : IRequest<Result<Guid?>>
+public record DeleteWorkoutCommand(Guid WorkoutId) : IRequest<Result<Guid?>>, IRequireActor
 { }
 
 public class DeleteWorkoutCommandHandler : IRequestHandler<DeleteWorkoutCommand, Result<Guid?>>
 {
     private readonly IWorkoutRepository _workoutRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
-    public DeleteWorkoutCommandHandler(IWorkoutRepository workoutRepository, IAthleteRepository athleteRepository)
+    public DeleteWorkoutCommandHandler(IWorkoutRepository workoutRepository, ICurrentActor currentActor)
     {
         _workoutRepository = workoutRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<Guid?>> Handle(DeleteWorkoutCommand request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        if (athlete is null)
+        if (athleteId is null)
             return default;
 
         var workout = await _workoutRepository.GetWithDetailsAsync(request.WorkoutId);
@@ -30,7 +32,7 @@ public class DeleteWorkoutCommandHandler : IRequestHandler<DeleteWorkoutCommand,
         if (workout is null)
             return default;
 
-        if (workout.WorkoutPlan.AthleteId != athlete.Id)
+        if (workout.WorkoutPlan.AthleteId != athleteId)
             return default;
 
         await _workoutRepository.DeleteAsync(workout.Id);

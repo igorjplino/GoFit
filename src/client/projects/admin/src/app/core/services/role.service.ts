@@ -12,6 +12,6 @@ export class RoleService {
   constructor(private http: HttpClient) { }
 
   getRoles() {
-    return this.http.get<Role[]>(this.baseUrl + 'role');
+    return this.http.get<Role[]>(this.baseUrl + 'admin/roles');
   }
 }

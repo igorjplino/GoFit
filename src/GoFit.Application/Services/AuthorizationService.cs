@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using FastEndpoints.Security;
+using GoFit.Application.Common.Authorization;
 using GoFit.Application.Interfaces.Services;
 using GoFit.Domain.Entities.Identity;
 using Microsoft.Extensions.Configuration;
@@ -28,7 +29,8 @@ public class AuthorizationService : IAuthorizationService
         {
             // new Claim(ClaimTypes.Name, username), // Represents the user's name
             new(ClaimTypes.Email, user.Email!),  // The user's email
-            // new Claim(JwtRegisteredClaimNames.Sub, userId), // The subject identifier
+            // The id ICurrentActor identifies the caller by.
+            new(GoFitClaimTypes.UserId, user.Id),
             // new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) // Unique token ID
         };
 

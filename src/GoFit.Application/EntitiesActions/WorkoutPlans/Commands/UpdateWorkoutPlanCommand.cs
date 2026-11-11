@@ -1,34 +1,38 @@
 using MediatR;
 using GoFit.Application.Interfaces;
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.WorkoutPlans.Commands;
 
-public record UpdateWorkoutPlanCommand(Guid WorkoutPlanId, string AppUserId, string Title, string? Description)
-    : IRequest<Result<Guid?>>
+public record UpdateWorkoutPlanCommand(Guid WorkoutPlanId, string Title, string? Description)
+    : IRequest<Result<Guid?>>, IRequireActor
 { }
 
 public class UpdateWorkoutPlanCommandHandler : IRequestHandler<UpdateWorkoutPlanCommand, Result<Guid?>>
 {
     private readonly IWorkoutPlanRepository _workoutPlanRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
-    public UpdateWorkoutPlanCommandHandler(IWorkoutPlanRepository workoutPlanRepository, IAthleteRepository athleteRepository)
+    public UpdateWorkoutPlanCommandHandler(IWorkoutPlanRepository workoutPlanRepository, ICurrentActor currentActor)
     {
         _workoutPlanRepository = workoutPlanRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<Guid?>> Handle(UpdateWorkoutPlanCommand request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        if (athlete is null)
+        if (athleteId is null)
             return default;
 
         var plan = await _workoutPlanRepository.GetAsync(request.WorkoutPlanId);
 
-        if (plan is null || plan.AthleteId != athlete.Id)
+        // A plan owned by another athlete answers 404, not 403: existence stays hidden here, unlike
+        // workout tracking, where the caller already knows the id they are acting on.
+        if (plan is null || plan.AthleteId != athleteId)
             return default;
 
         await _workoutPlanRepository.UpdateTitleAndDescriptionAsync(plan.Id, request.Title, request.Description);

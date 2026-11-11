@@ -1,25 +1,32 @@
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
+using GoFit.Application.Interfaces.Services;
 using GoFit.Domain.Entities.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
 namespace GoFit.Application.EntitiesActions.Profile.Commands;
 
-public record ChangeMyPasswordCommand(string CurrentPassword, string NewPassword, string AppUserId = "") : IRequest<Result<bool>>
+public record ChangeMyPasswordCommand(string CurrentPassword, string NewPassword)
+    : IRequest<Result<bool>>, IRequireActor
 { }
 
 public class ChangeMyPasswordCommandHandler : IRequestHandler<ChangeMyPasswordCommand, Result<bool>>
 {
     private readonly UserManager<AppUser> _userManager;
+    private readonly ICurrentActor _currentActor;
 
-    public ChangeMyPasswordCommandHandler(UserManager<AppUser> userManager)
+    public ChangeMyPasswordCommandHandler(UserManager<AppUser> userManager, ICurrentActor currentActor)
     {
         _userManager = userManager;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<bool>> Handle(ChangeMyPasswordCommand request, CancellationToken cancellationToken)
     {
-        AppUser? user = await _userManager.FindByIdAsync(request.AppUserId);
+        var appUserId = _currentActor.RequireUserId();
+
+        AppUser? user = await _userManager.FindByIdAsync(appUserId);
 
         if (user is null)
         {

@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { environment } from '@gofit/shared/environments/environment';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { User } from '../models/user';
 import { ChangePasswordRequest, Profile, UpdateProfileRequest } from '../models/profile';
 import { map, tap } from 'rxjs';
@@ -31,10 +31,6 @@ export class AccountService {
     )
   }
 
-  getAuthState() {
-    return this.http.get<{ isAuthenticated: boolean }>(this.baseUrl + 'account/auth-status');
-  }
-
   logout() {
     return this.http.post(this.baseUrl + 'account/logout', {}).pipe(
       tap(() => this.currentUser.set(null))
@@ -42,11 +38,11 @@ export class AccountService {
   }
 
   getProfile() {
-    return this.http.get<Profile>(this.baseUrl + 'profile/me');
+    return this.http.get<Profile>(this.baseUrl + 'profile');
   }
 
   updateProfile(payload: UpdateProfileRequest) {
-    return this.http.put<Profile>(this.baseUrl + 'profile/me', payload).pipe(
+    return this.http.put<Profile>(this.baseUrl + 'profile', payload).pipe(
       tap(profile => this.setDisplayName(profile.name))
     );
   }
@@ -60,7 +56,7 @@ export class AccountService {
   }
 
   hasPermission(permission: string): boolean {
-    return this.currentUser()?.permissions?.includes(permission) ?? false;
+    return this.currentUser()?.permissions.includes(permission) ?? false;
   }
 
   hasAnyPermission(...permissions: string[]): boolean {

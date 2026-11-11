@@ -9,9 +9,8 @@ public class LogWorkoutSetCommandValidator : ActiveWorkoutTrackingCommandValidat
 
     public LogWorkoutSetCommandValidator(
         IWorkoutRepository workoutRepository,
-        IWorkoutTrackingRepository workoutTrackingRepository,
-        IAthleteRepository athleteRepository)
-        : base(workoutTrackingRepository, athleteRepository)
+        IWorkoutTrackingRepository workoutTrackingRepository)
+        : base(workoutTrackingRepository)
     {
         _workoutRepository = workoutRepository;
 

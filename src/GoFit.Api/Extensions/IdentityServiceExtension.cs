@@ -1,5 +1,6 @@
 using FastEndpoints.Security;
 using GoFit.Api.Authorization;
+using GoFit.Application.Interfaces.Services;
 using GoFit.Domain.Entities.Identity;
 using GoFit.Infrastructure.Contexts.IdentityDb;
 using Microsoft.AspNetCore.Authentication;
@@ -35,11 +36,15 @@ public static class IdentityServiceExtension
         
         services.AddDefaultIdentity<AppUser>(opt =>
         {
-            // add identity options here, if necessary
+            // Users sign in by email (UserName mirrors it), so it must be unique and well-formed.
+            opt.User.RequireUniqueEmail = true;
         })
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<AppIdentityDbContext>()
         .AddSignInManager();
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentActor, HttpContextCurrentActor>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme);
         services.AddAuthorization();

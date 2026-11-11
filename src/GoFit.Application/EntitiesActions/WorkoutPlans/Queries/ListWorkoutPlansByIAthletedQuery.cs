@@ -3,32 +3,34 @@ using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Dtos;
 using GoFit.Application.Common;
+using GoFit.Application.Common.Authorization;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.WorkoutPlans.Queries;
 
-public record ListWorkoutPlansByIAthletedQuery(string AppUserId)
-    : IRequest<Result<List<WorkoutPlanDto>>>
+public record ListWorkoutPlansByIAthletedQuery
+    : IRequest<Result<List<WorkoutPlanDto>>>, IRequireActor
 { }
 
 public class ListWorkoutPlansByIAthletedQueryHandler : IRequestHandler<ListWorkoutPlansByIAthletedQuery, Result<List<WorkoutPlanDto>>>
 {
     private readonly IWorkoutPlanRepository _workoutPlanRepository;
-    private readonly IAthleteRepository _athleteRepository;
+    private readonly ICurrentActor _currentActor;
 
-    public ListWorkoutPlansByIAthletedQueryHandler(IWorkoutPlanRepository workoutPlanRepository, IAthleteRepository athleteRepository)
+    public ListWorkoutPlansByIAthletedQueryHandler(IWorkoutPlanRepository workoutPlanRepository, ICurrentActor currentActor)
     {
         _workoutPlanRepository = workoutPlanRepository;
-        _athleteRepository = athleteRepository;
+        _currentActor = currentActor;
     }
 
     public async Task<Result<List<WorkoutPlanDto>>> Handle(ListWorkoutPlansByIAthletedQuery request, CancellationToken cancellationToken)
     {
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(request.AppUserId);
+        var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
-        if (athlete is null)
+        if (athleteId is null)
             return Enumerable.Empty<WorkoutPlanDto>().ToList();
 
-        List<WorkoutPlan> workoutPlans = await _workoutPlanRepository.ListPlansByAthleteIdAsync(athlete.Id);
+        List<WorkoutPlan> workoutPlans = await _workoutPlanRepository.ListPlansByAthleteIdAsync(athleteId.Value);
 
         if (workoutPlans is null)
             return Enumerable.Empty<WorkoutPlanDto>().ToList();

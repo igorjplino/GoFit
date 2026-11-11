@@ -6,9 +6,8 @@ namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Validators;
 public class RemoveWorkoutSetCommandValidator : ActiveWorkoutTrackingCommandValidator<RemoveWorkoutSetCommand>
 {
     public RemoveWorkoutSetCommandValidator(
-        IWorkoutTrackingRepository workoutTrackingRepository,
-        IAthleteRepository athleteRepository)
-        : base(workoutTrackingRepository, athleteRepository)
+        IWorkoutTrackingRepository workoutTrackingRepository)
+        : base(workoutTrackingRepository)
     {
         RuleFor(x => x)
             .CustomAsync(EnsureSetExists);

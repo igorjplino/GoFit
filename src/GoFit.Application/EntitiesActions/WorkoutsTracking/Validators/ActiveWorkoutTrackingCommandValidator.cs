@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using GoFit.Application.EntitiesActions.WorkoutsTracking.Commands;
 using GoFit.Application.Interfaces;
 using GoFit.Domain.Entities;
@@ -6,37 +6,31 @@ using GoFit.Domain.Entities;
 namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Validators;
 
 /// <summary>
-/// Rules shared by every command that changes an existing workout tracking: the caller has a linked athlete,
-/// the tracking exists and belongs to that athlete, and it is still in progress (neither finished nor cancelled).
+/// Rules shared by every command that changes an existing workout tracking: the tracking exists and is still
+/// in progress (neither finished nor cancelled).
 /// </summary>
+/// <remarks>
+/// Identity and ownership are not checked here. "The caller has a linked athlete" is IRequireAthlete on
+/// <see cref="IWorkoutTrackingCommand"/>, and "the caller owns this tracking" is
+/// WorkoutTrackingOwnershipAuthorizer; both answer 403 through AuthorizationBehaviour, which runs before
+/// validation. By the time any rule below runs, ownership is already established.
+/// </remarks>
 public abstract class ActiveWorkoutTrackingCommandValidator<TCommand> : AbstractValidator<TCommand>
     where TCommand : IWorkoutTrackingCommand
 {
-    private const string AthleteContextKey = "Athlete";
     private const string TrackingContextKey = "WorkoutTracking";
     private const string TrackingWithSetsContextKey = "WorkoutTrackingWithSets";
 
     private readonly IWorkoutTrackingRepository _workoutTrackingRepository;
-    private readonly IAthleteRepository _athleteRepository;
 
-    protected ActiveWorkoutTrackingCommandValidator(
-        IWorkoutTrackingRepository workoutTrackingRepository,
-        IAthleteRepository athleteRepository)
+    protected ActiveWorkoutTrackingCommandValidator(IWorkoutTrackingRepository workoutTrackingRepository)
     {
         _workoutTrackingRepository = workoutTrackingRepository;
-        _athleteRepository = athleteRepository;
 
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.AppUserId)
-            .NotEmpty()
-            .MustAsync(HaveLinkedAthlete).WithMessage("No athlete is linked to the current account.");
-
         RuleFor(x => x.WorkoutsTrackingId)
             .MustAsync(TrackingExists).WithMessage("Workout tracking not found.");
-
-        RuleFor(x => x)
-            .CustomAsync(EnsureOwnsTracking);
 
         RuleFor(x => x)
             .CustomAsync(EnsureNotAlreadyFinished);
@@ -55,11 +49,9 @@ public abstract class ActiveWorkoutTrackingCommandValidator<TCommand> : Abstract
     /// </summary>
     protected async Task<WorkoutTracking?> GetModifiableTrackingWithSetsAsync(TCommand command, ValidationContext<TCommand> context, CancellationToken ct)
     {
-        var athlete = await GetAthlete(command.AppUserId, context, ct);
         var tracking = await GetTracking(command.WorkoutsTrackingId, context, ct);
 
-        if (athlete is null || tracking is null || tracking.AthleteId != athlete.Id
-            || tracking.EndWorkoutDate is not null || tracking.CancelledDate is not null)
+        if (tracking is null || tracking.EndWorkoutDate is not null || tracking.CancelledDate is not null)
         {
             return null;
         }
@@ -74,20 +66,8 @@ public abstract class ActiveWorkoutTrackingCommandValidator<TCommand> : Abstract
         return trackingWithSets;
     }
 
-    private async Task<bool> HaveLinkedAthlete(TCommand command, string appUserId, ValidationContext<TCommand> context, CancellationToken ct)
-        => await GetAthlete(appUserId, context, ct) is not null;
-
     private async Task<bool> TrackingExists(TCommand command, Guid trackingId, ValidationContext<TCommand> context, CancellationToken ct)
         => await GetTracking(trackingId, context, ct) is not null;
-
-    private async Task EnsureOwnsTracking(TCommand command, ValidationContext<TCommand> context, CancellationToken ct)
-    {
-        var athlete = await GetAthlete(command.AppUserId, context, ct);
-        var tracking = await GetTracking(command.WorkoutsTrackingId, context, ct);
-
-        if (athlete is not null && tracking is not null && tracking.AthleteId != athlete.Id)
-            context.AddFailure(nameof(command.WorkoutsTrackingId), "You do not have permission to modify this workout tracking.");
-    }
 
     private async Task EnsureNotAlreadyFinished(TCommand command, ValidationContext<TCommand> context, CancellationToken ct)
     {
@@ -106,17 +86,7 @@ public abstract class ActiveWorkoutTrackingCommandValidator<TCommand> : Abstract
     }
 
     // Cached on the validation context so every rule above shares one fetch per entity, instead of
-    // each rule independently re-querying for the same athlete/tracking row.
-    private async Task<Athlete?> GetAthlete(string appUserId, ValidationContext<TCommand> context, CancellationToken ct)
-    {
-        if (context.RootContextData.TryGetValue(AthleteContextKey, out var cached))
-            return (Athlete?)cached;
-
-        var athlete = await _athleteRepository.GetByAppUserIdAsync(appUserId);
-        context.RootContextData[AthleteContextKey] = athlete!;
-        return athlete;
-    }
-
+    // each rule independently re-querying for the same tracking row.
     private async Task<WorkoutTracking?> GetTracking(Guid id, ValidationContext<TCommand> context, CancellationToken ct)
     {
         if (context.RootContextData.TryGetValue(TrackingContextKey, out var cached))

@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
-import { ExerciseService } from '@gofit/shared/services/exercise.service';
+import { AdminExerciseService } from '../../core/services/admin-exercise.service';
 import { SnackbarService } from '@gofit/shared/services/snackbar.service';
 import { TextInputComponent } from '@gofit/shared/components/text-input/text-input.component';
 
@@ -22,7 +22,7 @@ import { TextInputComponent } from '@gofit/shared/components/text-input/text-inp
 })
 export class ExerciseCreateComponent {
   private fb = inject(FormBuilder);
-  private exerciseService = inject(ExerciseService);
+  private exerciseService = inject(AdminExerciseService);
   private router = inject(Router);
   private snack = inject(SnackbarService);
 
