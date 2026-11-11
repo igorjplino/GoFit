@@ -15,15 +15,26 @@
             {{ exercise?.description }}
         </p>
 
-        @if (exercise && accountService.hasPermission(permissions.Exercises.Delete)) {
-            <button
-                mat-stroked-button
-                color="warn"
-                class="mt-4"
-                [disabled]="deleting"
-                (click)="onDelete()">
-                {{ deleting ? 'Deleting...' : 'Delete Exercise' }}
-            </button>
+        @if (exercise) {
+            <div class="flex flex-wrap gap-3 mt-4">
+                @if (accountService.hasPermission(permissions.Exercises.Edit)) {
+                    <button
+                        mat-stroked-button
+                        [routerLink]="['/exercise', exercise.id, 'edit']"
+                        [disabled]="deleting">
+                        Edit Exercise
+                    </button>
+                }
+                @if (accountService.hasPermission(permissions.Exercises.Delete)) {
+                    <button
+                        mat-stroked-button
+                        color="warn"
+                        [disabled]="deleting"
+                        (click)="onDelete()">
+                        {{ deleting ? 'Deleting...' : 'Delete Exercise' }}
+                    </button>
+                }
+            </div>
         }
     </div>
 </div>

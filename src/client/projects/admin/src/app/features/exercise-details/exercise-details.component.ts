@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Exercise } from '@gofit/shared/models/exercise';
 import { ExerciseService } from '@gofit/shared/services/exercise.service';
 import { AdminExerciseService } from '../../core/services/admin-exercise.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCard } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,12 +14,12 @@ import { ConfirmDialogComponent } from '@gofit/shared/components/confirm-dialog/
 @Component({
   selector: 'app-exercise-details',
   standalone: true,
-  imports: [MatButton],
+  imports: [MatButton, RouterLink],
   templateUrl: './exercise-details.component.html',
   styleUrl: './exercise-details.component.scss'
 })
 export class ExerciseDetailsComponent {
-  exercise!: Exercise;
+  exercise?: Exercise;
   permissions = Permissions;
   deleting = false;
 
@@ -49,14 +49,15 @@ export class ExerciseDetailsComponent {
   }
 
   onDelete(): void {
-    if (this.deleting) {
+    const exercise = this.exercise;
+    if (!exercise || this.deleting) {
       return;
     }
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Delete exercise',
-        message: `Delete "${this.exercise.name}"? This cannot be undone.`,
+        message: `Delete "${exercise.name}"? This cannot be undone.`,
         confirmLabel: 'Delete'
       }
     });
@@ -68,12 +69,18 @@ export class ExerciseDetailsComponent {
 
       this.deleting = true;
 
-      this.adminExerciseService.deleteExercise(this.exercise.id).subscribe({
+      this.adminExerciseService.deleteExercise(exercise.id).subscribe({
         next: () => {
           this.snack.success('Exercise deleted');
           this.router.navigateByUrl('/exercise');
         },
-        error: () => this.deleting = false
+        error: errors => {
+          this.deleting = false;
+          // A 400 (the exercise is used in workouts) arrives as the validation messages.
+          if (Array.isArray(errors)) {
+            this.snack.error(errors.join(' '));
+          }
+        }
       });
     });
   }

@@ -26,4 +26,8 @@ export class WorkoutPlanService {
   update(id: string, payload: UpdateWorkoutPlanRequest) {
     return this.http.put<string>(this.baseUrl + 'athlete/workout-plans/' + id, payload);
   }
+
+  delete(id: string) {
+    return this.http.delete<string>(this.baseUrl + 'athlete/workout-plans/' + id);
+  }
 }

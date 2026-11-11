@@ -1,4 +1,5 @@
 import { Workout } from './workout-plan';
+import { Pagination } from './pagination';
 
 export type WorkoutSetTracking = {
     repetitions: number;
@@ -38,4 +39,13 @@ export type WorkoutTrackingSummary = {
     cancelledDate?: string | null;
     note?: string | null;
     setCount: number;
+}
+
+/** Matches the backend's WorkoutHistoryStatus enum names. */
+export type WorkoutHistoryStatus = 'All' | 'Completed' | 'Cancelled';
+
+/** One page of history; the counts cover the whole history, not just this page. */
+export type WorkoutHistoryPage = Pagination<WorkoutTrackingSummary> & {
+    completedCount: number;
+    cancelledCount: number;
 }

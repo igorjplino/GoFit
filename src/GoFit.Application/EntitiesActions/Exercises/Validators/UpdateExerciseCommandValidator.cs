@@ -25,17 +25,20 @@ public class UpdateExerciseCommandValidator : AbstractValidator<UpdateExerciseCo
             .MaximumLength(100)
             .MustAsync(IsUniqueName).WithMessage("The exercise name '{PropertyValue}' already exists");
 
-        RuleFor(x => x.Description)
-            .NotNull()
-            .NotEmpty()
-            .MinimumLength(3)
-            .MaximumLength(300);
+        // Optional, as on create.
+        When(x => x.Description is not null, () =>
+        {
+            RuleFor(x => x.Description)
+                .MinimumLength(3)
+                .MaximumLength(300);
+        });
     }
 
-    private async Task<bool> IsUniqueName(string name, CancellationToken ct)
+    // The exercise being edited may keep its own name.
+    private async Task<bool> IsUniqueName(UpdateExerciseCommand command, string name, CancellationToken ct)
     {
         var exercise = await _exerciseRepository.GetByNameAsync(name);
 
-        return exercise is null;
+        return exercise is null || exercise.Id == command.ExerciseId;
     }
 }

@@ -72,13 +72,30 @@ public class UpdateExerciseCommandValidationTests
     {
         _exerciseRepositoryMock
             .Setup(x => x.GetByNameAsync(It.IsAny<string>()))
-            .ReturnsAsync(new Exercise());
+            .ReturnsAsync(new Exercise { Id = Guid.NewGuid(), Name = "Pull Up" });
 
         var command = new UpdateExerciseCommand(ExerciseId: Guid.NewGuid(), Name: "Pull Up", Description: null);
 
         var result = await _validator.TestValidateAsync(command);
 
         result.ShouldHaveValidationErrorFor(x => x.Name);
+    }
+
+    [Fact]
+    [Trait("Exercise", "Name")]
+    public async Task WhenNameBelongsToSameExercise_ShouldNotFail()
+    {
+        var exerciseId = Guid.NewGuid();
+
+        _exerciseRepositoryMock
+            .Setup(x => x.GetByNameAsync(It.IsAny<string>()))
+            .ReturnsAsync(new Exercise { Id = exerciseId, Name = "Pull Up" });
+
+        var command = new UpdateExerciseCommand(ExerciseId: exerciseId, Name: "Pull Up", Description: null);
+
+        var result = await _validator.TestValidateAsync(command);
+
+        result.ShouldNotHaveValidationErrorFor(x => x.Name);
     }
 
     [Fact]
@@ -98,13 +115,13 @@ public class UpdateExerciseCommandValidationTests
 
     [Fact]
     [Trait("Exercise", "Description")]
-    public async Task WhenDescriptionIsNull_ShouldFail()
+    public async Task WhenDescriptionIsNull_ShouldNotFail()
     {
-        var command = new UpdateExerciseCommand(ExerciseId: Guid.NewGuid(), Name: string.Empty, Description: null);
+        var command = new UpdateExerciseCommand(ExerciseId: Guid.NewGuid(), Name: "Pull Up", Description: null);
 
         var result = await _validator.TestValidateAsync(command);
 
-        result.ShouldHaveValidationErrorFor(x => x.Description);
+        result.ShouldNotHaveValidationErrorFor(x => x.Description);
     }
 
     [Fact]

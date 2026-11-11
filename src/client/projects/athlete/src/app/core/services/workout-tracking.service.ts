@@ -1,8 +1,14 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { environment } from '@gofit/shared/environments/environment';
-import { StartWorkoutTrackingRequest, WorkoutSetRequest, WorkoutTracking, WorkoutTrackingSummary } from '@gofit/shared/models/workout-tracking';
+import {
+  StartWorkoutTrackingRequest,
+  WorkoutHistoryPage,
+  WorkoutHistoryStatus,
+  WorkoutSetRequest,
+  WorkoutTracking
+} from '@gofit/shared/models/workout-tracking';
 import { Workout } from '@gofit/shared/models/workout-plan';
 
 export type ActiveWorkoutScreen = {
@@ -33,8 +39,13 @@ export class WorkoutTrackingService {
   }
 
   // No tap into activeWorkout: history is finished work, unrelated to the active-workout signal.
-  listHistory() {
-    return this.http.get<WorkoutTrackingSummary[]>(this.baseUrl + 'athlete/workout-trackings/history');
+  listHistory(params: { pageNumber: number; pageSize: number; status: WorkoutHistoryStatus }) {
+    const httpParams = new HttpParams()
+      .set('pageNumber', params.pageNumber)
+      .set('pageSize', params.pageSize)
+      .set('status', params.status);
+
+    return this.http.get<WorkoutHistoryPage>(this.baseUrl + 'athlete/workout-trackings/history', { params: httpParams });
   }
 
   start(payload: StartWorkoutTrackingRequest) {

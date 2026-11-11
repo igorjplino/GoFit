@@ -77,6 +77,15 @@
                         }
                     </tbody>
                 </table>
+
+                <mat-paginator
+                    class="mt-4"
+                    [length]="usersTotal()"
+                    [pageIndex]="usersPageNumber - 1"
+                    [pageSize]="usersPageSize"
+                    [pageSizeOptions]="usersPageSizeOptions"
+                    (page)="onUsersPage($event)"
+                    aria-label="Select users page" />
             }
         </mat-card>
     }

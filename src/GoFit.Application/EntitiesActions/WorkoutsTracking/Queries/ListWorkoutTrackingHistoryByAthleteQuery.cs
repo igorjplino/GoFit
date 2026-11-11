@@ -3,17 +3,20 @@ using GoFit.Application.Common.Authorization;
 using GoFit.Application.EntitiesActions.WorkoutsTracking.Dtos;
 using GoFit.Application.Interfaces.Services;
 using GoFit.Application.Interfaces;
-using GoFit.Domain.Entities;
+using GoFit.Application.Models;
 using MediatR;
 
 namespace GoFit.Application.EntitiesActions.WorkoutsTracking.Queries;
 
 public record ListWorkoutTrackingHistoryByAthleteQuery
-    : IRequest<Result<List<WorkoutTrackingSummaryDto>>>, IRequireActor
-{ }
+    : BaseFilters,
+        IRequest<Result<WorkoutHistoryPageDto>>, IRequireActor
+{
+    public WorkoutHistoryStatus Status { get; init; } = WorkoutHistoryStatus.All;
+}
 
 public class ListWorkoutTrackingHistoryByAthleteQueryHandler
-    : IRequestHandler<ListWorkoutTrackingHistoryByAthleteQuery, Result<List<WorkoutTrackingSummaryDto>>>
+    : IRequestHandler<ListWorkoutTrackingHistoryByAthleteQuery, Result<WorkoutHistoryPageDto>>
 {
     private readonly IWorkoutTrackingRepository _workoutTrackingRepository;
     private readonly ICurrentActor _currentActor;
@@ -26,18 +29,24 @@ public class ListWorkoutTrackingHistoryByAthleteQueryHandler
         _currentActor = currentActor;
     }
 
-    public async Task<Result<List<WorkoutTrackingSummaryDto>>> Handle(ListWorkoutTrackingHistoryByAthleteQuery request, CancellationToken cancellationToken)
+    public async Task<Result<WorkoutHistoryPageDto>> Handle(ListWorkoutTrackingHistoryByAthleteQuery request, CancellationToken cancellationToken)
     {
         var athleteId = await _currentActor.GetAthleteIdAsync(cancellationToken);
 
         if (athleteId is null)
-            return Enumerable.Empty<WorkoutTrackingSummaryDto>().ToList();
+            return new WorkoutHistoryPageDto(request.PageNumber, request.PageSize, 0, [], 0, 0);
 
-        List<WorkoutTracking> history = await _workoutTrackingRepository.ListHistoryByAthleteIdAsync(athleteId.Value);
+        var (items, total) = await _workoutTrackingRepository.ListHistoryPageByAthleteIdAsync(
+            athleteId.Value, request.Status, request.Skip, request.PageSize);
 
-        if (history is null)
-            return Enumerable.Empty<WorkoutTrackingSummaryDto>().ToList();
+        var (completed, cancelled) = await _workoutTrackingRepository.CountHistoryByAthleteIdAsync(athleteId.Value);
 
-        return history.Select(WorkoutTrackingDtoMapper.ToSummaryDto).ToList();
+        return new WorkoutHistoryPageDto(
+            request.PageNumber,
+            request.PageSize,
+            total,
+            items.Select(WorkoutTrackingDtoMapper.ToSummaryDto).ToList().AsReadOnly(),
+            completed,
+            cancelled);
     }
 }

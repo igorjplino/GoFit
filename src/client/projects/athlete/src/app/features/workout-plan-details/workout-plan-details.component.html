@@ -13,9 +13,14 @@
                 </div>
             </div>
             @if (accountService.hasPermission(permissions.Training.EditWorkoutPlans)) {
-                <button mat-icon-button type="button" [routerLink]="['/workout-plans', workoutPlan.id, 'edit']" aria-label="Edit workout plan">
-                    <mat-icon>edit</mat-icon>
-                </button>
+                <div class="flex items-center shrink-0">
+                    <button mat-icon-button type="button" [routerLink]="['/workout-plans', workoutPlan.id, 'edit']" aria-label="Edit workout plan">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" [disabled]="deleting" (click)="onDelete()" aria-label="Delete workout plan">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
             }
         </div>
 

@@ -3,6 +3,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '@gofit/shared/components/confirm-dialog/confirm-dialog.component';
 import { WorkoutPlanService } from '../../core/services/workout-plan.service';
 import { WorkoutTrackingService } from '../../core/services/workout-tracking.service';
 import { AccountService } from '@gofit/shared/services/account.service';
@@ -30,10 +32,12 @@ export class WorkoutPlanDetailsComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
   private snack = inject(SnackbarService);
+  private dialog = inject(MatDialog);
   accountService = inject(AccountService);
   permissions = Permissions;
 
   startingWorkoutId?: string;
+  deleting = false;
 
   private planId?: string;
 
@@ -52,6 +56,45 @@ export class WorkoutPlanDetailsComponent implements OnInit {
 
   exerciseCount(workout: Workout): number {
     return workout.workoutExercises?.length ?? 0;
+  }
+
+  // --- Delete plan ---
+
+  onDelete(): void {
+    const plan = this.workoutPlan;
+    if (!plan?.id || this.deleting) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Delete workout plan',
+        message: `Delete "${plan.title}" and its workouts? Your workout history is kept.`,
+        confirmLabel: 'Delete'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) {
+        return;
+      }
+
+      this.deleting = true;
+
+      this.workoutPlanService.delete(plan.id!).subscribe({
+        next: () => {
+          this.snack.success('Workout plan deleted');
+          this.router.navigateByUrl('/workout-plans');
+        },
+        error: errors => {
+          this.deleting = false;
+          // A 400 (a workout from this plan is in progress) arrives as the validation messages.
+          if (Array.isArray(errors)) {
+            this.snack.error(errors.join(' '));
+          }
+        }
+      });
+    });
   }
 
   // --- Start workout ---

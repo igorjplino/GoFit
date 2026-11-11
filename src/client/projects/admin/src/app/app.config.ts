@@ -3,12 +3,9 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { errorInterceptor } from '@gofit/shared/interceptors/error.interceptor';
-import { loadingInterceptor } from '@gofit/shared/interceptors/loading.interceptor';
+import { provideGoFitHttp } from '@gofit/shared/http/provide-gofit-http';
 import { InitService } from '@gofit/shared/services/init.service';
 import { lastValueFrom } from 'rxjs';
-import { authInterceptor } from '@gofit/shared/interceptors/auth.interceptor';
 import { APP_ROLE } from '@gofit/shared/constants/app-role';
 import { AppRoles } from '@gofit/shared/constants/roles';
 
@@ -22,11 +19,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     { provide: APP_ROLE, useValue: AppRoles.Admin },
-    provideHttpClient(withInterceptors([
-      errorInterceptor,
-      loadingInterceptor,
-      authInterceptor
-    ])),
+    provideGoFitHttp(),
     {
       provide: APP_INITIALIZER,
       useFactory: initializeApp,

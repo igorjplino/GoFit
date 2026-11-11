@@ -23,7 +23,7 @@ export class AccountService {
   }
 
   getUserInfo() {
-    return this.http.get<User>(this.baseUrl + 'account/user-info', { withCredentials: true }).pipe(
+    return this.http.get<User>(this.baseUrl + 'account/user-info').pipe(
       map(user => {
         this.currentUser.set(user); 
         return user;

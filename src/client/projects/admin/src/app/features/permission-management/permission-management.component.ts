@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { RoleService } from '../../core/services/role.service';
 import { UserManagementService } from '../../core/services/user-management.service';
 import { AccountService } from '@gofit/shared/services/account.service';
@@ -13,7 +14,8 @@ import { PermissionCatalog } from '@gofit/shared/constants/permissions';
   standalone: true,
   imports: [
     MatCard,
-    MatIcon
+    MatIcon,
+    MatPaginator
   ],
   templateUrl: './permission-management.component.html',
   styleUrl: './permission-management.component.scss'
@@ -25,8 +27,13 @@ export class PermissionManagementComponent implements OnInit {
 
   roles = signal<Role[]>([]);
   users = signal<UserSummary[]>([]);
+  usersTotal = signal(0);
   loading = signal(true);
   error = signal<string | null>(null);
+
+  usersPageNumber = 1;
+  usersPageSize = 10;
+  readonly usersPageSizeOptions = [10, 25, 50];
 
   permissionCatalog = PermissionCatalog;
   categories = [...new Set(PermissionCatalog.map(p => p.category))];
@@ -44,16 +51,13 @@ export class PermissionManagementComponent implements OnInit {
       error: () => this.error.set('Could not load roles.')
     });
 
-    this.userManagementService.getUsers().subscribe({
-      next: users => {
-        this.users.set(users);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Could not load users.');
-        this.loading.set(false);
-      }
-    });
+    this.loadUsers();
+  }
+
+  onUsersPage(event: PageEvent): void {
+    this.usersPageNumber = event.pageIndex + 1;
+    this.usersPageSize = event.pageSize;
+    this.loadUsers();
   }
 
   roleGrants(roleName: string, permission: string): boolean {
@@ -62,5 +66,22 @@ export class PermissionManagementComponent implements OnInit {
 
   permissionsFor(category: string) {
     return this.permissionCatalog.filter(p => p.category === category);
+  }
+
+  private loadUsers(): void {
+    this.userManagementService.getUsers({
+      pageNumber: this.usersPageNumber,
+      pageSize: this.usersPageSize
+    }).subscribe({
+      next: page => {
+        this.users.set(page.items);
+        this.usersTotal.set(page.total);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load users.');
+        this.loading.set(false);
+      }
+    });
   }
 }

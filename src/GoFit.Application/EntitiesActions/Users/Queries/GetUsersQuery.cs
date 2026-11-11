@@ -1,42 +1,33 @@
 using GoFit.Application.Common;
 using GoFit.Application.EntitiesActions.Users.Dtos;
-using GoFit.Domain.Entities.Identity;
+using GoFit.Application.Interfaces;
+using GoFit.Application.Models;
 using MediatR;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace GoFit.Application.EntitiesActions.Users.Queries;
 
-public record GetUsersQuery : IRequest<Result<List<UserSummaryDto>>>
+public record GetUsersQuery
+    : BaseFilters,
+        IRequest<Result<PaginatedResult<UserSummaryDto>>>
 { }
 
-public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<List<UserSummaryDto>>>
+public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<PaginatedResult<UserSummaryDto>>>
 {
-    private readonly UserManager<AppUser> _userManager;
+    private readonly IUserDirectory _userDirectory;
 
-    public GetUsersQueryHandler(UserManager<AppUser> userManager)
+    public GetUsersQueryHandler(IUserDirectory userDirectory)
     {
-        _userManager = userManager;
+        _userDirectory = userDirectory;
     }
 
-    public async Task<Result<List<UserSummaryDto>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+    public async Task<Result<PaginatedResult<UserSummaryDto>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var users = await _userManager.Users.ToListAsync(cancellationToken);
-        var result = new List<UserSummaryDto>(users.Count);
+        var (items, total) = await _userDirectory.ListUsersPageAsync(request.Skip, request.PageSize, cancellationToken);
 
-        foreach (var user in users)
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-
-            result.Add(new UserSummaryDto
-            {
-                Id = user.Id,
-                DisplayName = user.DisplayName,
-                Email = user.Email ?? string.Empty,
-                Role = roles.FirstOrDefault() ?? string.Empty
-            });
-        }
-
-        return result;
+        return new PaginatedResult<UserSummaryDto>(
+            request.PageNumber,
+            request.PageSize,
+            total,
+            items.AsReadOnly());
     }
 }

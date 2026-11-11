@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router, NavigationExtras } from '@angular/router';
+import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { SnackbarService } from '../services/snackbar.service';
 
@@ -21,17 +21,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status === 400) {
-        if (err.error.errors) {
-          const modelStateErrors = [];
-          for (const key in err.error.errors) {
-            if (err.error.errors[key]) {
-              modelStateErrors.push(err.error.errors[key])
-            }
-          }
-          throw modelStateErrors.flat();
-        } else {
-          snackbar.error(err.error.title || err.error);
+        // Validation failures reach the caller as a flat string[] so forms can list them.
+        if (err.error?.errors) {
+          return throwError(() => Object.values(err.error.errors).flat() as string[]);
         }
+
+        snackbar.error(err.error?.title || 'The request could not be completed');
       }
       if (err.status === 401) {
         snackbar.error(messagesFrom(err.error) || err.error?.title || 'Unauthorized');
@@ -40,12 +35,18 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         snackbar.error(messagesFrom(err.error) || err.error?.title || 'Forbidden');
       }
       if (err.status === 404) {
-        router.navigateByUrl('/not-found');
+        // Only a page load goes to the not-found page. A save or delete on something that is gone
+        // keeps the user where they are.
+        if (req.method === 'GET') {
+          router.navigateByUrl('/not-found');
+        } else {
+          snackbar.error('This item no longer exists.');
+        }
       }
       if (err.status >= 500) {
         snackbar.error(messagesFrom(err.error) || 'An unexpected error occurred');
       }
-      return throwError(() => err)
+      return throwError(() => err);
     })
-  )
+  );
 };

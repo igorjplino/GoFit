@@ -41,6 +41,7 @@ public static class ConfigureService
         services.AddScoped<IWorkoutPlanRepository, WorkoutPlanRepository>();
         services.AddScoped<IExerciseRepository, ExerciseRepository>();
         services.AddScoped<IAthleteRepository, AthleteRepository>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
 
         return services;
     }

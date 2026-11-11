@@ -7,13 +7,12 @@ using MediatR;
 
 namespace GoFit.Application.EntitiesActions.Exercises.Queries;
 
-public record GetAllExercisesQuery(
-    int PageNumber = 1,
-    int PageSize = 10,
-    string? Name = null)
-    : BaseFilters(PageNumber, PageSize),
+public record GetAllExercisesQuery
+    : BaseFilters,
         IRequest<Result<PaginatedResult<ExerciseDto>>>
-{ }
+{
+    public string? Name { get; init; }
+}
 
 public class GetAllExercisesQueryHandler : IRequestHandler<GetAllExercisesQuery, Result<PaginatedResult<ExerciseDto>>>
 {

@@ -6,7 +6,7 @@ using GoFit.Domain.Authorization;
 namespace GoFit.Api.Endpoints.Athlete.WorkoutTrackings;
 
 public class GetMyWorkoutHistoryEndpoint :
-    BaseEndpointWithoutRequest<List<WorkoutTrackingSummaryDto>>
+    BaseEndpoint<ListWorkoutTrackingHistoryByAthleteQuery, WorkoutHistoryPageDto>
 {
     public GetMyWorkoutHistoryEndpoint(ILogger<GetMyWorkoutHistoryEndpoint> logger)
         : base(logger)
@@ -20,9 +20,9 @@ public class GetMyWorkoutHistoryEndpoint :
         Permissions(AppPermissions.Training.ViewWorkoutTracking);
     }
 
-    public override async Task HandleAsync(CancellationToken ct)
+    public override async Task HandleAsync(ListWorkoutTrackingHistoryByAthleteQuery req, CancellationToken ct)
     {
-        Result<List<WorkoutTrackingSummaryDto>> result = await Mediator.Send(new ListWorkoutTrackingHistoryByAthleteQuery(), ct);
+        Result<WorkoutHistoryPageDto> result = await Mediator.Send(req, ct);
 
         await HandleResultResponse(result, ct);
     }

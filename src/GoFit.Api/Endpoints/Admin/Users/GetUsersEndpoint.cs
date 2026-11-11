@@ -1,12 +1,13 @@
 using GoFit.Application.Common;
 using GoFit.Application.EntitiesActions.Users.Dtos;
 using GoFit.Application.EntitiesActions.Users.Queries;
+using GoFit.Application.Models;
 using GoFit.Domain.Authorization;
 
 namespace GoFit.Api.Endpoints.Admin.Users;
 
 public class GetUsersEndpoint :
-    BaseEndpointWithoutRequest<List<UserSummaryDto>>
+    BaseEndpoint<GetUsersQuery, PaginatedResult<UserSummaryDto>>
 {
     public GetUsersEndpoint(ILogger<GetUsersEndpoint> logger)
         : base(logger)
@@ -19,9 +20,9 @@ public class GetUsersEndpoint :
         Permissions(AppPermissions.Users.View);
     }
 
-    public override async Task HandleAsync(CancellationToken ct)
+    public override async Task HandleAsync(GetUsersQuery req, CancellationToken ct)
     {
-        Result<List<UserSummaryDto>> result = await Mediator.Send(new GetUsersQuery(), ct);
+        Result<PaginatedResult<UserSummaryDto>> result = await Mediator.Send(req, ct);
 
         await HandleResultResponse(result, ct);
     }

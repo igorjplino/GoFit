@@ -1,4 +1,5 @@
-﻿using GoFit.Domain.Entities;
+﻿using GoFit.Application.EntitiesActions.WorkoutsTracking.Dtos;
+using GoFit.Domain.Entities;
 
 namespace GoFit.Application.Interfaces;
 
@@ -10,8 +11,12 @@ public interface IWorkoutTrackingRepository : IBaseRepository<WorkoutTracking>
     Task FinishWorkoutTrackingAsync(Guid id, DateTime endWorkoutDate);
 
     /// <summary>
-    /// Lists the athlete's workout trackings that are no longer active - finished or cancelled -
-    /// most recently started first. The active tracking, if any, is excluded.
+    /// One page of the athlete's workout trackings that are no longer active - finished or cancelled -
+    /// most recently started first, narrowed by <paramref name="status"/>. The active tracking, if any, is excluded.
     /// </summary>
-    Task<List<WorkoutTracking>> ListHistoryByAthleteIdAsync(Guid athleteId);
+    Task<(List<WorkoutTracking> Items, int Total)> ListHistoryPageByAthleteIdAsync(
+        Guid athleteId, WorkoutHistoryStatus status, int skip, int take);
+
+    /// <summary>How many of the athlete's past workouts were completed and how many were cancelled.</summary>
+    Task<(int Completed, int Cancelled)> CountHistoryByAthleteIdAsync(Guid athleteId);
 }
