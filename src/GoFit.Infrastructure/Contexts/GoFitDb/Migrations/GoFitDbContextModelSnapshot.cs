@@ -195,6 +195,14 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ExerciseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExerciseName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("Order")
                         .HasColumnType("int");
 
@@ -208,6 +216,8 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
 
                     b.HasIndex("WorkoutTrackingId");
 
@@ -308,11 +318,18 @@ namespace GoFit.Infrastructure.Contexts.GoFitDb.Migrations
 
             modelBuilder.Entity("GoFit.Domain.Entities.WorkoutSetTracking", b =>
                 {
+                    b.HasOne("GoFit.Domain.Entities.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("GoFit.Domain.Entities.WorkoutTracking", "WorkoutTracking")
                         .WithMany("Sets")
                         .HasForeignKey("WorkoutTrackingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Exercise");
 
                     b.Navigation("WorkoutTracking");
                 });

@@ -23,5 +23,17 @@ public class WorkoutSetTrackingConfiguration : IEntityTypeConfiguration<WorkoutS
 
         builder.Property(x => x.Order)
             .IsRequired();
+
+        builder.Property(x => x.ExerciseName)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        builder.HasOne(x => x.Exercise)
+            .WithMany()
+            .HasForeignKey(x => x.ExerciseId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(x => x.ExerciseId);
     }
 }

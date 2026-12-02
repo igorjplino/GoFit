@@ -2,6 +2,9 @@ import { Workout } from './workout-plan';
 import { Pagination } from './pagination';
 
 export type WorkoutSetTracking = {
+    /** Null once the exercise has been deleted; the set keeps its name. */
+    exerciseId: string | null;
+    exerciseName: string;
     repetitions: number;
     weight: number;
     order: number;

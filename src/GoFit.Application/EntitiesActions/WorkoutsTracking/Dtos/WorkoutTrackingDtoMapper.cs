@@ -29,6 +29,8 @@ internal static class WorkoutTrackingDtoMapper
             // else guarantees the order rows come back from the database in. The set commands keep it contiguous.
             Sets = workoutTracking.Sets.OrderBy(o => o.Order).Select(o => new WorkoutSetTrackingDto
             {
+                ExerciseId = o.ExerciseId,
+                ExerciseName = o.ExerciseName,
                 Order = o.Order,
                 Repetitions = o.Repetitions,
                 Weight = o.Weight

@@ -34,7 +34,7 @@ public class LogWorkoutSetCommandValidator : ActiveWorkoutTrackingCommandValidat
         var workout = tracking.WorkoutId is { } workoutId
             ? await _workoutRepository.GetWithDetailsAsync(workoutId)
             : null;
-        var plannedSets = workout?.WorkoutExercises.Sum(o => o.Sets.Count) ?? 0;
+        var plannedSets = PlannedSetSequence.Flatten(workout).Count;
 
         if (tracking.Sets.Count >= plannedSets)
             context.AddFailure(nameof(command.WorkoutsTrackingId), "All planned sets have already been logged.");
