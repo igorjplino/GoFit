@@ -10,9 +10,6 @@ module.exports = {
       colors: {
         primary: '#7d00fa',
       },
-      screens: {
-        'xs': '320px',
-      },
     },
   },
   plugins: [],

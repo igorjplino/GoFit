@@ -3,8 +3,8 @@ import { Exercise } from '@gofit/shared/models/exercise';
 import { ExerciseService } from '@gofit/shared/services/exercise.service';
 import { AdminExerciseService } from '../../core/services/admin-exercise.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatCard } from '@angular/material/card';
-import { MatButton } from '@angular/material/button';
+import { MatAnchor, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { AccountService } from '@gofit/shared/services/account.service';
 import { SnackbarService } from '@gofit/shared/services/snackbar.service';
@@ -14,7 +14,7 @@ import { ConfirmDialogComponent } from '@gofit/shared/components/confirm-dialog/
 @Component({
   selector: 'app-exercise-details',
   standalone: true,
-  imports: [MatButton, RouterLink],
+  imports: [MatButton, MatAnchor, MatIcon, RouterLink],
   templateUrl: './exercise-details.component.html',
   styleUrl: './exercise-details.component.scss'
 })

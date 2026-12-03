@@ -1,0 +1,52 @@
+@if (mobileNav() === 'drawer') {
+    <mat-sidenav-container class="h-dvh">
+        <mat-sidenav #drawer mode="over" class="!w-72 max-w-[85vw]" [autoFocus]="false">
+            <div class="flex items-center gap-1 text-primary font-semibold text-lg px-4 h-14 border-b">
+                <mat-icon>fitness_center</mat-icon>GoFit
+            </div>
+            @if (accountService.currentUser(); as user) {
+                <p class="px-4 pt-4 text-sm text-gray-500 truncate">{{ user.displayName }}</p>
+            }
+            <mat-nav-list>
+                @for (item of visibleItems(); track item.link) {
+                    <a mat-list-item [routerLink]="item.link"
+                       routerLinkActive #rla="routerLinkActive"
+                       [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                       [activated]="rla.isActive">
+                        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+                        <span matListItemTitle>{{ item.label }}</span>
+                    </a>
+                }
+                <mat-divider></mat-divider>
+                <button mat-list-item class="text-left" (click)="logout()">
+                    <mat-icon matListItemIcon>logout</mat-icon>
+                    <span matListItemTitle>Logout</span>
+                </button>
+            </mat-nav-list>
+        </mat-sidenav>
+        <mat-sidenav-content>
+            <ng-container *ngTemplateOutlet="page"></ng-container>
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+}
+@else {
+    <ng-container *ngTemplateOutlet="page"></ng-container>
+    @if (showBottomNav()) {
+        <!-- keeps the end of the page clear of the fixed tab bar -->
+        <div class="md:hidden h-[calc(4rem+env(safe-area-inset-bottom))]"></div>
+        <app-bottom-nav [navItems]="visibleItems()"></app-bottom-nav>
+    }
+}
+
+<ng-template #page>
+    <app-shell-header
+        [navItems]="visibleItems()"
+        [showRegister]="showRegister()"
+        [showMenuButton]="mobileNav() === 'drawer'"
+        (menuClick)="openDrawer()"
+        (logoutClick)="logout()">
+    </app-shell-header>
+    <main class="container py-4 md:py-6">
+        <router-outlet></router-outlet>
+    </main>
+</ng-template>

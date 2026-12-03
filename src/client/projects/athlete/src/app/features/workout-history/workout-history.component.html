@@ -1,12 +1,14 @@
-<div class="max-w-4xl mx-auto mt-8 md:mt-12 px-2 md:px-0">
+<div class="max-w-4xl mx-auto mt-2 md:mt-8">
     <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
         <h1 class="text-2xl md:text-3xl font-semibold text-primary">Workout History</h1>
         @if (totalCount()) {
-            <mat-button-toggle-group [value]="status()" (change)="onStatusChange($event.value)" aria-label="Filter workouts">
+            <div class="max-w-full overflow-x-auto">
+            <mat-button-toggle-group [value]="status()" (change)="onStatusChange($event.value)" hideSingleSelectionIndicator aria-label="Filter workouts">
                 <mat-button-toggle value="All">All ({{ totalCount() }})</mat-button-toggle>
                 <mat-button-toggle value="Completed">Completed ({{ completedCount() }})</mat-button-toggle>
                 <mat-button-toggle value="Cancelled">Cancelled ({{ cancelledCount() }})</mat-button-toggle>
             </mat-button-toggle-group>
+            </div>
         }
     </div>
 

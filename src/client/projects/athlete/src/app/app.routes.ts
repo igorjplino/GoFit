@@ -27,7 +27,7 @@ export const routes: Routes = [
             { path: 'workout-plans/:id/edit', component: WorkoutPlanEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkoutPlans)] },
             { path: 'workout-plans/:id', component: WorkoutPlanDetailsComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutPlans)] },
             { path: 'workouts/:id', component: WorkoutEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkouts)] },
-            { path: 'active-workout/:id', component: ActiveWorkoutComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)] },
+            { path: 'active-workout/:id', component: ActiveWorkoutComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)], data: { hideBottomNav: true } },
             { path: 'workout-history', component: WorkoutHistoryComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)] },
             {
                 path: 'profile',

@@ -8,6 +8,7 @@ import { Pagination } from '@gofit/shared/models/pagination';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
+import { MatAnchor } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { AccountService } from '@gofit/shared/services/account.service';
@@ -19,6 +20,7 @@ import { Permissions } from '@gofit/shared/constants/permissions';
   imports: [
     MatCard,
     MatCardContent,
+    MatAnchor,
     MatFormFieldModule,
     MatIcon,
     MatInputModule,

@@ -1,5 +1,5 @@
 @if (tracking(); as track) {
-    <div class="max-w-2xl mx-auto mt-4 md:mt-8 px-2 md:px-0 pb-28">
+    <div class="max-w-2xl mx-auto mt-2 md:mt-8 pb-[calc(7rem+env(safe-area-inset-bottom))]">
         <div class="flex items-start gap-2">
             <button
                 mat-icon-button
@@ -80,13 +80,13 @@
                                     </mat-card-content>
                                 </mat-card>
                             } @else if (row.status === 'completed') {
-                                <div class="flex items-center justify-between p-3 rounded bg-gray-50">
-                                    <div class="flex items-center gap-2">
+                                <div class="flex items-center justify-between gap-2 p-3 rounded bg-gray-50">
+                                    <div class="flex items-center gap-2 shrink-0">
                                         <mat-icon class="text-green-600">check_circle</mat-icon>
                                         <span>Set {{ row.setNumber }}</span>
                                     </div>
-                                    <div class="flex items-center gap-1">
-                                        <span class="text-sm text-gray-600">{{ row.actualWeight }} kg &#215; {{ row.actualReps }} reps</span>
+                                    <div class="flex items-center justify-end gap-1 min-w-0">
+                                        <span class="text-sm text-gray-600 text-right">{{ row.actualWeight }} kg &#215; {{ row.actualReps }} reps</span>
                                         @if (isActive()) {
                                             <button
                                                 mat-icon-button
@@ -162,7 +162,7 @@
     </div>
 
     @if (plannedWorkout() && isActive()) {
-        <div class="fixed bottom-0 left-0 right-0 bg-white border-t p-3">
+        <div class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <div class="max-w-2xl mx-auto flex gap-3">
                 <button
                     mat-stroked-button
