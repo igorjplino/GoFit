@@ -7,12 +7,13 @@
             <div class="w-full mt-2">
                 <h2 class="text-lg font-medium mb-2">Current Workout</h2>
                 @if (workoutTrackingService.activeWorkout(); as active) {
-                    <mat-card class="cursor-pointer hover:shadow-lg transition-shadow" [routerLink]="['/active-workout', active.id]">
-                        <mat-card-content>
-                            <div class="font-medium">{{ active.workoutName }}</div>
-                            <div class="text-sm text-gray-500">In Progress &middot; {{ active.sets.length }} sets logged</div>
-                        </mat-card-content>
-                    </mat-card>
+                    <app-active-workout-card
+                        [workoutName]="active.workoutName"
+                        [setsLogged]="active.sets.length"
+                        [plannedSets]="plannedSetCount(plannedWorkout())"
+                        [exerciseCount]="plannedWorkout()?.workoutExercises?.length ?? null"
+                        [startedAt]="active.startWorkoutDate"
+                        (open)="onContinueWorkout(active.id)" />
                 } @else {
                     <p class="text-gray-500">
                         No workout in progress.

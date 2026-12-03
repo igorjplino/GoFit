@@ -1,14 +1,21 @@
 ﻿using FluentValidation;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Commands;
+using GoFit.Application.EntitiesActions.WorkoutsTracking.Validators;
 using GoFit.Application.Interfaces;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.WorkoutPlans.Validators;
 
 public class CreateWorkoutPlanCommandValidator : AbstractValidator<CreateWorkoutPlanCommand>
 {
-    public CreateWorkoutPlanCommandValidator(IExerciseRepository exerciseRepository)
+    public CreateWorkoutPlanCommandValidator(
+        IExerciseRepository exerciseRepository,
+        IWorkoutTrackingRepository workoutTrackingRepository,
+        ICurrentActor currentActor)
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
+
+        Include(new NoWorkoutInProgressValidator<CreateWorkoutPlanCommand>(workoutTrackingRepository, currentActor));
 
         RuleFor(x => x.Title)
             .NotEmpty()

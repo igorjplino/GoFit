@@ -4,6 +4,7 @@ using GoFit.Application.EntitiesActions.WorkoutPlans.Commands;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Dtos;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Validators;
 using GoFit.Application.Interfaces;
+using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Api.UnitTests.Validators.WorkoutPlans;
 
@@ -20,7 +21,10 @@ public class CreateWorkoutPlanCommandValidatorTests
 
         _exerciseRepositoryMock = _mockRepository.Create<IExerciseRepository>();
 
-        _validator = new CreateWorkoutPlanCommandValidator(_exerciseRepositoryMock.Object);
+        _validator = new CreateWorkoutPlanCommandValidator(
+            _exerciseRepositoryMock.Object,
+            _mockRepository.Create<IWorkoutTrackingRepository>().Object,
+            _mockRepository.Create<ICurrentActor>().Object);
     }
 
     [Fact]

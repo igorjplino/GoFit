@@ -1,11 +1,12 @@
 using FluentValidation;
 using GoFit.Application.EntitiesActions.WorkoutPlans.Validators;
 using GoFit.Application.EntitiesActions.Workouts.Commands;
+using GoFit.Application.EntitiesActions.WorkoutsTracking.Validators;
 using GoFit.Application.Interfaces;
 using GoFit.Application.Interfaces.Services;
 
 namespace GoFit.Application.EntitiesActions.Workouts.Validators;
-internal class CreateWorkoutCommandValidator : AbstractValidator<CreateWorkoutCommand>
+public class CreateWorkoutCommandValidator : AbstractValidator<CreateWorkoutCommand>
 {
     private readonly IWorkoutPlanRepository _workoutPlanRepository;
     private readonly ICurrentActor _currentActor;
@@ -13,7 +14,8 @@ internal class CreateWorkoutCommandValidator : AbstractValidator<CreateWorkoutCo
     public CreateWorkoutCommandValidator(
         IWorkoutPlanRepository workoutPlanRepository,
         ICurrentActor currentActor,
-        IExerciseRepository exerciseRepository)
+        IExerciseRepository exerciseRepository,
+        IWorkoutTrackingRepository workoutTrackingRepository)
     {
         _workoutPlanRepository = workoutPlanRepository;
         _currentActor = currentActor;
@@ -22,6 +24,8 @@ internal class CreateWorkoutCommandValidator : AbstractValidator<CreateWorkoutCo
 
         RuleFor(x => x)
             .MustAsync(BelongToCallingAthlete).WithMessage("Workout plan not found.");
+
+        Include(new NoWorkoutInProgressValidator<CreateWorkoutCommand>(workoutTrackingRepository, currentActor));
 
         RuleFor(x => x.Name)
             .NotEmpty()

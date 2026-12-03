@@ -14,15 +14,53 @@
             </div>
             @if (accountService.hasPermission(permissions.Training.EditWorkoutPlans)) {
                 <div class="flex items-center shrink-0">
-                    <button mat-icon-button type="button" [routerLink]="['/workout-plans', workoutPlan.id, 'edit']" aria-label="Edit workout plan">
-                        <mat-icon>edit</mat-icon>
+                    <button
+                        mat-icon-button
+                        type="button"
+                        [disabled]="locked()"
+                        [routerLink]="['/workout-plans', workoutPlan.id, 'edit']"
+                        [attr.aria-label]="locked() ? 'Edit workout plan (locked while a workout is in progress)' : 'Edit workout plan'">
+                        <mat-icon>{{ locked() ? 'edit_off' : 'edit' }}</mat-icon>
                     </button>
-                    <button mat-icon-button type="button" [disabled]="deleting" (click)="onDelete()" aria-label="Delete workout plan">
+                    <button
+                        mat-icon-button
+                        type="button"
+                        [disabled]="deleting || !!activePlanWorkout()"
+                        (click)="onDelete()"
+                        [attr.aria-label]="activePlanWorkout() ? 'Delete workout plan (locked while one of its workouts is in progress)' : 'Delete workout plan'">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
             }
         </div>
+
+        @if (activeWorkout(); as active) {
+            <div class="mt-5 rounded-lg border border-primary/30 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3" role="status">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        Workout in progress
+                    </div>
+                    <div class="font-medium mt-1 break-words">{{ active.workoutName }}</div>
+                    <div class="text-sm text-gray-600">
+                        Started {{ active.startWorkoutDate | date:'shortTime' }} &middot;
+                        @if (activePlanWorkout(); as planWorkout) {
+                            {{ active.sets.length }} of {{ plannedSetCount(planWorkout) }} sets
+                        } @else {
+                            {{ active.sets.length }} sets logged
+                        }
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Workout plans and workouts can't be created or edited until you finish or cancel it.
+                    </p>
+                </div>
+                @if (!activePlanWorkout()) {
+                    <button mat-flat-button type="button" (click)="onContinueWorkout()" class="w-full sm:w-auto shrink-0">
+                        Continue workout
+                    </button>
+                }
+            </div>
+        }
 
         <div class="mt-6 flex items-center justify-between">
             <h2 class="text-lg font-medium">Workouts</h2>
@@ -30,36 +68,45 @@
 
         <div class="mt-3 flex flex-col gap-3">
             @for (workout of workoutPlan.workouts; track workout.id) {
-                <mat-card class="cursor-pointer hover:shadow-lg transition-shadow" [routerLink]="['/workouts', workout.id]">
-                    <mat-card-content class="flex items-center justify-between">
-                        <div>
-                            <div class="font-medium">{{ workout.name }}</div>
-                            <div class="text-sm text-gray-500">{{ exerciseCount(workout) }} exercises</div>
-                        </div>
-                        <div class="flex items-center">
-                            @if (accountService.hasPermission(permissions.Training.StartWorkoutTracking)) {
-                                @if (isWorkoutActive(workout)) {
+                @if (isWorkoutActive(workout)) {
+                    <app-active-workout-card
+                        [workoutName]="workout.name"
+                        [setsLogged]="activeWorkout()?.sets?.length ?? 0"
+                        [plannedSets]="plannedSetCount(workout)"
+                        [exerciseCount]="exerciseCount(workout)"
+                        [showContinue]="accountService.hasPermission(permissions.Training.StartWorkoutTracking)"
+                        (open)="onContinueWorkout()" />
+                } @else {
+                    <mat-card
+                        class="transition-shadow"
+                        [class.cursor-pointer]="!locked()"
+                        [class.hover:shadow-lg]="!locked()"
+                        [class.opacity-70]="locked()"
+                        [attr.role]="locked() ? null : 'link'"
+                        [attr.tabindex]="locked() ? null : 0"
+                        (click)="onWorkoutClick(workout)"
+                        (keydown.enter)="$event.target === $event.currentTarget && onWorkoutClick(workout)">
+                        <mat-card-content>
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-medium break-words">{{ workout.name }}</div>
+                                    <div class="text-sm text-gray-500">{{ exerciseCount(workout) }} exercises</div>
+                                </div>
+                                @if (accountService.hasPermission(permissions.Training.StartWorkoutTracking)) {
                                     <button
                                         mat-icon-button
                                         type="button"
-                                        (click)="onContinueWorkout($event)"
-                                        aria-label="Continue workout">
-                                        <mat-icon>play_circle</mat-icon>
-                                    </button>
-                                } @else {
-                                    <button
-                                        mat-icon-button
-                                        type="button"
-                                        [disabled]="startingWorkoutId === workout.id"
+                                        class="shrink-0"
+                                        [disabled]="locked() || startingWorkoutId === workout.id"
                                         (click)="onStartWorkout($event, workout)"
-                                        aria-label="Start workout">
+                                        [attr.aria-label]="locked() ? 'Start workout (another workout is in progress)' : 'Start workout'">
                                         <mat-icon>play_arrow</mat-icon>
                                     </button>
                                 }
-                            }
-                        </div>
-                    </mat-card-content>
-                </mat-card>
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+                }
             }
         </div>
     </div>

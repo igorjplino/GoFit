@@ -1,0 +1,45 @@
+<mat-card
+    class="active-workout-card cursor-pointer hover:shadow-lg transition-shadow"
+    role="link"
+    tabindex="0"
+    [attr.aria-label]="workoutName() + ', in progress, continue workout'"
+    (click)="onOpen()"
+    (keydown.enter)="onKeydown($event)">
+    <mat-card-content>
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-medium break-words">{{ workoutName() }}</span>
+                    <span class="in-progress-pill">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        In progress
+                    </span>
+                </div>
+                <div class="text-sm text-gray-600 mt-1">
+                    @if (plannedSets(); as planned) {
+                        {{ setsLogged() }} of {{ planned }} sets
+                    } @else {
+                        {{ setsLogged() }} sets logged
+                    }
+                    @if (exerciseCount() !== null) {
+                        &middot; {{ exerciseCount() }} exercises
+                    }
+                    @if (startedAt(); as started) {
+                        &middot; started {{ started | date:'shortTime' }}
+                    }
+                </div>
+                @if (plannedSets()) {
+                    <div class="progress-track mt-2" aria-hidden="true">
+                        <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+                    </div>
+                }
+            </div>
+            @if (showContinue()) {
+                <button mat-flat-button type="button" class="shrink-0" (click)="onOpen($event)" aria-label="Continue workout">
+                    <mat-icon>play_arrow</mat-icon>
+                    Continue
+                </button>
+            }
+        </div>
+    </mat-card-content>
+</mat-card>

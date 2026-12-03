@@ -4,6 +4,7 @@ import { NotFoundComponent } from '@gofit/shared/components/not-found/not-found.
 import { ForbiddenComponent } from '@gofit/shared/components/forbidden/forbidden.component';
 import { AthleteLayoutComponent } from './layout/athlete-layout/athlete-layout.component';
 import { permissionGuard } from '@gofit/shared/guards/permission.guard';
+import { noActiveWorkoutGuard } from './core/guards/no-active-workout.guard';
 import { Permissions } from '@gofit/shared/constants/permissions';
 import { WorkoutPlanListComponent } from './features/workout-plan-list/workout-plan-list.component';
 import { WorkoutPlanCreateComponent } from './features/workout-plan-create/workout-plan-create.component';
@@ -23,10 +24,10 @@ export const routes: Routes = [
         children: [
             { path: '', component: AthleteHomeComponent },
             { path: 'workout-plans', component: WorkoutPlanListComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutPlans)] },
-            { path: 'workout-plans/create', component: WorkoutPlanCreateComponent, canActivate: [permissionGuard(Permissions.Training.CreateWorkoutPlans)] },
-            { path: 'workout-plans/:id/edit', component: WorkoutPlanEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkoutPlans)] },
+            { path: 'workout-plans/create', component: WorkoutPlanCreateComponent, canActivate: [permissionGuard(Permissions.Training.CreateWorkoutPlans), noActiveWorkoutGuard] },
+            { path: 'workout-plans/:id/edit', component: WorkoutPlanEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkoutPlans), noActiveWorkoutGuard] },
             { path: 'workout-plans/:id', component: WorkoutPlanDetailsComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutPlans)] },
-            { path: 'workouts/:id', component: WorkoutEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkouts)] },
+            { path: 'workouts/:id', component: WorkoutEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkouts), noActiveWorkoutGuard] },
             { path: 'active-workout/:id', component: ActiveWorkoutComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)], data: { hideBottomNav: true } },
             { path: 'workout-history', component: WorkoutHistoryComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)] },
             {

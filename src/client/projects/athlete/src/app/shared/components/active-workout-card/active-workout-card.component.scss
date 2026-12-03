@@ -1,0 +1,24 @@
+$primary: #7d00fa;
+
+:host {
+  display: block;
+}
+
+.active-workout-card {
+  outline: 2px solid $primary;
+  outline-offset: -2px;
+}
+
+.progress-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: rgba($primary, 0.12);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: $primary;
+  transition: width 200ms ease;
+}
