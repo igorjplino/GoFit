@@ -12,18 +12,23 @@ import { WorkoutTrackingService } from '../../core/services/workout-tracking.ser
 import { SnackbarService } from '@gofit/shared/services/snackbar.service';
 import { ConfirmDialogComponent } from '@gofit/shared/components/confirm-dialog/confirm-dialog.component';
 import { Workout } from '@gofit/shared/models/workout-plan';
-import { WorkoutTracking } from '@gofit/shared/models/workout-tracking';
+import { PreviousExerciseSets, PreviousSet, WorkoutTracking } from '@gofit/shared/models/workout-tracking';
 
 type SetRow = {
   exerciseIndex: number;
+  exerciseId: string;
   exerciseName: string;
   setNumber: number;
+  /** 0-based position of this set among all planned sets of the same exercise in the workout. */
+  occurrence: number;
   globalIndex: number;
   plannedWeight: number | null;
   plannedReps: number;
   status: 'completed' | 'next' | 'upcoming';
   actualWeight?: number;
   actualReps?: number;
+  /** The set at the same position of this exercise last time, if there was one. */
+  previous?: PreviousSet;
 };
 
 type ExerciseGroup = {
@@ -62,6 +67,7 @@ export class ActiveWorkoutComponent implements OnInit {
 
   tracking = signal<WorkoutTracking | null>(null);
   plannedWorkout = signal<Workout | null>(null);
+  previous = signal<PreviousExerciseSets[]>([]);
 
   // Single in-flight guard for every set mutation (complete/edit/remove). Sets are addressed by position, so a
   // request sent before an earlier one shifted the positions could otherwise hit the wrong set.
@@ -85,6 +91,9 @@ export class ActiveWorkoutComponent implements OnInit {
 
   private flatPlannedSets = computed(() => this.flattenPlannedSets(this.plannedWorkout()));
 
+  // Last time per exercise, from the latest finished workout that included it (any workout).
+  private previousByExercise = computed(() => new Map(this.previous().map(p => [p.exerciseId, p])));
+
   totalSets = computed(() => this.flatPlannedSets().length);
   completedSets = computed(() => this.tracking()?.sets.length ?? 0);
 
@@ -93,7 +102,12 @@ export class ActiveWorkoutComponent implements OnInit {
     const track = this.tracking();
     const completedCount = track?.sets.length ?? 0;
 
-    return flat.map((set, index) => {
+    const previousByExercise = this.previousByExercise();
+
+    return flat.map((plannedSet, index) => {
+      // Set k of an exercise today pairs with set k of that exercise last time.
+      const set = { ...plannedSet, previous: previousByExercise.get(plannedSet.exerciseId)?.sets[plannedSet.occurrence] };
+
       if (index < completedCount) {
         const actual = track!.sets[index];
         return { ...set, globalIndex: index, status: 'completed' as const, actualWeight: actual.weight, actualReps: actual.repetitions };
@@ -142,7 +156,11 @@ export class ActiveWorkoutComponent implements OnInit {
     effect(() => {
       const next = this.nextSet();
       if (next) {
-        this.logSetForm.patchValue({ weight: next.plannedWeight ?? 0, repetitions: next.plannedReps }, { emitEvent: false });
+        // Start from what was actually done last time; fall back to the plan when there is no history.
+        this.logSetForm.patchValue({
+          weight: next.previous?.weight ?? next.plannedWeight ?? 0,
+          repetitions: next.previous?.repetitions ?? next.plannedReps
+        }, { emitEvent: false });
       }
     });
   }
@@ -324,6 +342,7 @@ export class ActiveWorkoutComponent implements OnInit {
       next: screen => {
         this.tracking.set(screen.tracking);
         this.plannedWorkout.set(screen.workout);
+        this.previous.set(screen.previous ?? []);
       }
     });
   }
@@ -334,15 +353,22 @@ export class ActiveWorkoutComponent implements OnInit {
     }
 
     const exercises = [...workout.workoutExercises].sort((a, b) => a.order - b.order);
-    const flat: Omit<SetRow, 'globalIndex' | 'status' | 'actualWeight' | 'actualReps'>[] = [];
+    const flat: Omit<SetRow, 'globalIndex' | 'status' | 'actualWeight' | 'actualReps' | 'previous'>[] = [];
+    // Counts across the whole workout, so an exercise listed twice continues where its first block stopped.
+    const occurrences = new Map<string, number>();
 
     exercises.forEach((exercise, exerciseIndex) => {
       const sets = [...exercise.sets].sort((a, b) => a.order - b.order);
       sets.forEach((set, i) => {
+        const occurrence = occurrences.get(exercise.exerciseId) ?? 0;
+        occurrences.set(exercise.exerciseId, occurrence + 1);
+
         flat.push({
           exerciseIndex,
+          exerciseId: exercise.exerciseId,
           exerciseName: exercise.exerciseName ?? 'Exercise',
           setNumber: i + 1,
+          occurrence,
           plannedWeight: set.weight,
           plannedReps: set.minRepetitions
         });

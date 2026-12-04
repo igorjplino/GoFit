@@ -3,14 +3,16 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { WorkoutTrackingService } from '../../core/services/workout-tracking.service';
 import { WorkoutHistoryPage, WorkoutHistoryStatus, WorkoutTrackingSummary } from '@gofit/shared/models/workout-tracking';
+import { durationLabel, historyStatusLabel, isCancelledTracking, setsLabel } from '../../shared/utils/workout-tracking-labels';
 
 @Component({
   selector: 'app-workout-history',
   standalone: true,
-  imports: [DatePipe, RouterLink, MatButtonToggleModule, MatCard, MatCardContent, MatPaginator],
+  imports: [DatePipe, RouterLink, MatButtonToggleModule, MatCard, MatCardContent, MatIcon, MatPaginator],
   templateUrl: './workout-history.component.html',
   styleUrl: './workout-history.component.scss'
 })
@@ -45,31 +47,19 @@ export class WorkoutHistoryComponent implements OnInit {
   }
 
   isCancelled(tracking: WorkoutTrackingSummary): boolean {
-    return !!tracking.cancelledDate;
+    return isCancelledTracking(tracking);
   }
 
   statusLabel(tracking: WorkoutTrackingSummary): string {
-    return this.isCancelled(tracking) ? 'Cancelled' : 'Completed';
+    return historyStatusLabel(tracking);
   }
 
   durationLabel(tracking: WorkoutTrackingSummary): string {
-    if (!tracking.endWorkoutDate) {
-      return '';
-    }
-
-    const start = new Date(tracking.startWorkoutDate).getTime();
-    const end = new Date(tracking.endWorkoutDate).getTime();
-    const minutes = Math.max(0, Math.round((end - start) / 60000));
-
-    if (minutes < 60) {
-      return `${minutes} min`;
-    }
-
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}min`;
+    return durationLabel(tracking);
   }
 
   setsLabel(tracking: WorkoutTrackingSummary): string {
-    return `${tracking.setCount} ${tracking.setCount === 1 ? 'set' : 'sets'}`;
+    return setsLabel(tracking.setCount);
   }
 
   private load(): void {

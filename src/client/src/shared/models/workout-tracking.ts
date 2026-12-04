@@ -52,3 +52,17 @@ export type WorkoutHistoryPage = Pagination<WorkoutTrackingSummary> & {
     completedCount: number;
     cancelledCount: number;
 }
+
+export type PreviousSet = {
+    repetitions: number;
+    weight: number;
+}
+
+/** What the athlete did for one exercise last time: its sets from the latest finished workout that included it. */
+export type PreviousExerciseSets = {
+    exerciseId: string;
+    workoutTrackingId: string;
+    performedDate: string;
+    /** In the order they were logged. */
+    sets: PreviousSet[];
+}

@@ -19,4 +19,12 @@ public interface IWorkoutTrackingRepository : IBaseRepository<WorkoutTracking>
 
     /// <summary>How many of the athlete's past workouts were completed and how many were cancelled.</summary>
     Task<(int Completed, int Cancelled)> CountHistoryByAthleteIdAsync(Guid athleteId);
+
+    /// <summary>
+    /// For each of <paramref name="exerciseIds"/>, the sets of that exercise from the athlete's most recent finished
+    /// (not cancelled) workout that started before <paramref name="before"/> and included it, whichever workout that was.
+    /// Each set comes with its <see cref="WorkoutSetTracking.WorkoutTracking"/> loaded; exercises never performed are absent.
+    /// </summary>
+    Task<List<WorkoutSetTracking>> ListLatestSetsByExerciseAsync(
+        Guid athleteId, IReadOnlyCollection<Guid> exerciseIds, DateTime before);
 }

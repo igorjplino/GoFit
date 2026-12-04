@@ -74,6 +74,54 @@ public class WorkoutTrackingRepository : BaseRepository<WorkoutTracking>, IWorko
         return (counts?.Completed ?? 0, counts?.Cancelled ?? 0);
     }
 
+    public async Task<List<WorkoutSetTracking>> ListLatestSetsByExerciseAsync(
+        Guid athleteId, IReadOnlyCollection<Guid> exerciseIds, DateTime before)
+    {
+        if (exerciseIds.Count == 0)
+            return [];
+
+        var ids = exerciseIds.ToArray();
+
+        // The athlete's sets of these exercises from finished (not cancelled) workouts started before the cut-off.
+        IQueryable<WorkoutSetTracking> candidates = Context.WorkoutSetsTracking
+            .Where(s => s.ExerciseId != null && ids.Contains(s.ExerciseId.Value)
+                && s.WorkoutTracking.AthleteId == athleteId
+                && s.WorkoutTracking.EndWorkoutDate != null
+                && s.WorkoutTracking.CancelledDate == null
+                && s.WorkoutTracking.StartWorkoutDate < before);
+
+        // Per exercise, the most recent of those workouts that included it.
+        var latest = await candidates
+            .GroupBy(s => s.ExerciseId!.Value)
+            .Select(g => new
+            {
+                ExerciseId = g.Key,
+                WorkoutTrackingId = g
+                    .OrderByDescending(s => s.WorkoutTracking.StartWorkoutDate)
+                    .ThenByDescending(s => s.WorkoutTrackingId)
+                    .Select(s => s.WorkoutTrackingId)
+                    .First()
+            })
+            .ToListAsync();
+
+        if (latest.Count == 0)
+            return [];
+
+        var trackingIds = latest.Select(x => x.WorkoutTrackingId).Distinct().ToArray();
+
+        var sets = await candidates
+            .Where(s => trackingIds.Contains(s.WorkoutTrackingId))
+            .Include(s => s.WorkoutTracking)
+            .ToListAsync();
+
+        // A workout can be the latest for one exercise but not another; keep only the matching pairs.
+        var wanted = latest.Select(x => (x.ExerciseId, x.WorkoutTrackingId)).ToHashSet();
+
+        return sets
+            .Where(s => wanted.Contains((s.ExerciseId!.Value, s.WorkoutTrackingId)))
+            .ToList();
+    }
+
     // Finished or cancelled: everything except the active tracking.
     private IQueryable<WorkoutTracking> HistoryOf(Guid athleteId)
         => Context.WorkoutsTracking

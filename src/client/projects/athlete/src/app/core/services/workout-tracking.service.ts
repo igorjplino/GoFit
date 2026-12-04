@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { environment } from '@gofit/shared/environments/environment';
 import {
+  PreviousExerciseSets,
   StartWorkoutTrackingRequest,
   WorkoutHistoryPage,
   WorkoutHistoryStatus,
@@ -14,6 +15,8 @@ import { Workout } from '@gofit/shared/models/workout-plan';
 export type ActiveWorkoutScreen = {
   tracking: WorkoutTracking;
   workout: Workout;
+  /** Last time's sets for the workout's exercises; exercises never done before are absent. */
+  previous: PreviousExerciseSets[];
 };
 
 @Injectable({
@@ -36,6 +39,11 @@ export class WorkoutTrackingService {
     return this.http.get<ActiveWorkoutScreen>(this.baseUrl + 'athlete/workout-trackings/' + id + '/screen').pipe(
       tap(screen => this.activeWorkout.set(screen.tracking))
     );
+  }
+
+  // One tracking with its logged sets, for the history details page. No tap into activeWorkout: it may be finished.
+  getById(id: string) {
+    return this.http.get<WorkoutTracking>(this.baseUrl + 'athlete/workout-trackings/' + id);
   }
 
   // No tap into activeWorkout: history is finished work, unrelated to the active-workout signal.

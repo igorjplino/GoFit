@@ -16,7 +16,11 @@
         @if (page.items.length) {
             <div class="flex flex-col gap-3">
                 @for (tracking of page.items; track tracking.id) {
-                    <mat-card>
+                    <a
+                        class="block rounded-xl no-underline text-inherit focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                        [routerLink]="['/workout-history', tracking.id]"
+                        [attr.aria-label]="'Open ' + tracking.workoutName + ' on ' + (tracking.startWorkoutDate | date:'MMM d, y')">
+                    <mat-card class="hover:shadow-md transition-shadow">
                         <mat-card-content>
                             <div class="flex items-start justify-between gap-3">
                                 <div>
@@ -28,14 +32,17 @@
                                         <p class="text-sm text-gray-500 mt-1 italic">{{ tracking.note }}</p>
                                     }
                                 </div>
-                                <span
-                                    class="text-sm px-2 py-0.5 rounded shrink-0"
-                                    [class.bg-green-100]="!isCancelled(tracking)"
-                                    [class.text-green-700]="!isCancelled(tracking)"
-                                    [class.bg-gray-200]="isCancelled(tracking)"
-                                    [class.text-gray-700]="isCancelled(tracking)">
-                                    {{ statusLabel(tracking) }}
-                                </span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span
+                                        class="text-sm px-2 py-0.5 rounded"
+                                        [class.bg-green-100]="!isCancelled(tracking)"
+                                        [class.text-green-700]="!isCancelled(tracking)"
+                                        [class.bg-gray-200]="isCancelled(tracking)"
+                                        [class.text-gray-700]="isCancelled(tracking)">
+                                        {{ statusLabel(tracking) }}
+                                    </span>
+                                    <mat-icon class="text-gray-400" aria-hidden="true">chevron_right</mat-icon>
+                                </div>
                             </div>
                             <p class="text-xs text-gray-400 mt-2">
                                 @if (!isCancelled(tracking)) {
@@ -45,6 +52,7 @@
                             </p>
                         </mat-card-content>
                     </mat-card>
+                    </a>
                 }
             </div>
 

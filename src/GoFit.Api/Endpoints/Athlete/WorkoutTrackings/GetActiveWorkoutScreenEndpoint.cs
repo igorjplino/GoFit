@@ -9,11 +9,17 @@ namespace GoFit.Api.Endpoints.Athlete.WorkoutTrackings;
 
 public record ActiveWorkoutScreenRequest(Guid Id);
 
-/// <summary>Everything the active-workout page needs: the tracking and the planned workout it follows.</summary>
-public record ActiveWorkoutScreenResponse(WorkoutTrackingDto Tracking, WorkoutDto Workout);
+/// <summary>
+/// Everything the active-workout page needs: the tracking, the planned workout it follows, and what the athlete did
+/// last time for each of that workout's exercises.
+/// </summary>
+public record ActiveWorkoutScreenResponse(
+    WorkoutTrackingDto Tracking,
+    WorkoutDto Workout,
+    IReadOnlyList<PreviousExerciseSetsDto> Previous);
 
 /// <summary>
-/// Screen endpoint: composes the two existing queries so the page renders from one response. Ownership and
+/// Screen endpoint: composes the existing queries so the page renders from one response. Ownership and
 /// every other rule stay in those queries; either one coming back empty answers 404, as does a tracking whose
 /// planned workout has been deleted.
 /// </summary>
@@ -54,8 +60,26 @@ public class GetActiveWorkoutScreenEndpoint :
 
         Result<WorkoutDto?> workoutResult = await Mediator.Send(new GetWorkoutDtoByIdQuery(workoutId), ct);
 
-        return workoutResult.Match<Result<ActiveWorkoutScreenResponse?>>(
-            workout => workout is null ? new Result<ActiveWorkoutScreenResponse?>() : new ActiveWorkoutScreenResponse(tracking, workout),
+        return await workoutResult.Match(
+            async workout => workout is null
+                ? new Result<ActiveWorkoutScreenResponse?>()
+                : await WithPreviousAsync(tracking, workout, ct),
+            error => Task.FromResult<Result<ActiveWorkoutScreenResponse?>>(error));
+    }
+
+    private async Task<Result<ActiveWorkoutScreenResponse?>> WithPreviousAsync(
+        WorkoutTrackingDto tracking,
+        WorkoutDto workout,
+        CancellationToken ct)
+    {
+        var exerciseIds = workout.WorkoutExercises.Select(e => e.ExerciseId).Distinct().ToList();
+
+        // Only workouts started before this one count, so a past tracking opened here never shows itself as "last time".
+        Result<List<PreviousExerciseSetsDto>> previousResult =
+            await Mediator.Send(new GetPreviousExerciseSetsQuery(exerciseIds, tracking.StartWorkoutDate), ct);
+
+        return previousResult.Match<Result<ActiveWorkoutScreenResponse?>>(
+            previous => new ActiveWorkoutScreenResponse(tracking, workout, previous),
             error => error);
     }
 }

@@ -1,0 +1,66 @@
+@if (tracking(); as track) {
+    <div class="max-w-2xl mx-auto mt-2 md:mt-8">
+        <div class="flex items-start gap-2">
+            <button mat-icon-button routerLink="/workout-history" aria-label="Back to history">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+            <div class="flex-1 min-w-0">
+                <h1 class="text-2xl md:text-3xl font-semibold text-primary break-words">{{ track.workoutName }}</h1>
+                <div class="flex items-center flex-wrap gap-2 mt-1">
+                    <span
+                        class="text-sm px-2 py-0.5 rounded"
+                        [class.bg-green-100]="!isCancelled()"
+                        [class.text-green-700]="!isCancelled()"
+                        [class.bg-gray-200]="isCancelled()"
+                        [class.text-gray-700]="isCancelled()">
+                        {{ statusLabel() }}
+                    </span>
+                    <span class="text-sm text-gray-500">
+                        {{ track.startWorkoutDate | date:'EEE, MMM d, y' }} at {{ track.startWorkoutDate | date:'shortTime' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mt-6">
+            <div class="p-3 rounded bg-gray-50 text-center">
+                <div class="text-xs text-gray-500">Duration</div>
+                <div class="text-lg font-medium">{{ duration() || '-' }}</div>
+            </div>
+            <div class="p-3 rounded bg-gray-50 text-center">
+                <div class="text-xs text-gray-500">Sets</div>
+                <div class="text-lg font-medium">{{ track.sets.length }}</div>
+            </div>
+            <div class="p-3 rounded bg-gray-50 text-center">
+                <div class="text-xs text-gray-500">Volume</div>
+                <div class="text-lg font-medium">{{ volume() | number:'1.0-1' }} kg</div>
+            </div>
+        </div>
+
+        @if (track.note) {
+            <p class="mt-4 text-sm text-gray-600 italic">{{ track.note }}</p>
+        }
+
+        @if (exerciseGroups().length) {
+            <div class="mt-6 flex flex-col gap-4">
+                @for (group of exerciseGroups(); track $index) {
+                    <mat-card>
+                        <mat-card-content>
+                            <h2 class="text-lg font-medium mb-2">{{ group.exerciseName }}</h2>
+                            <div class="flex flex-col divide-y divide-gray-100">
+                                @for (set of group.sets; track set.order; let i = $index) {
+                                    <div class="flex items-center justify-between py-2">
+                                        <span class="text-gray-600">Set {{ i + 1 }}</span>
+                                        <span>{{ set.weight }} kg &#215; {{ set.repetitions }} reps</span>
+                                    </div>
+                                }
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+                }
+            </div>
+        } @else {
+            <p class="mt-6 text-gray-500">No sets were logged in this workout.</p>
+        }
+    </div>
+}

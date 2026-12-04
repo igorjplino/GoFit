@@ -14,6 +14,7 @@ import { WorkoutPlanEditComponent } from './features/workout-plan-edit/workout-p
 import { WorkoutEditComponent } from './features/workout-edit/workout-edit.component';
 import { ActiveWorkoutComponent } from './features/active-workout/active-workout.component';
 import { WorkoutHistoryComponent } from './features/workout-history/workout-history.component';
+import { WorkoutHistoryDetailsComponent } from './features/workout-history-details/workout-history-details.component';
 import { ProfileComponent } from './features/profile/profile.component';
 import { PersonalInformationComponent } from './features/profile/personal-information/personal-information.component';
 import { AccountSecurityComponent } from './features/profile/account-security/account-security.component';
@@ -31,6 +32,7 @@ export const routes: Routes = [
             { path: 'workouts/:id', component: WorkoutEditComponent, canActivate: [permissionGuard(Permissions.Training.EditWorkouts), noActiveWorkoutGuard] },
             { path: 'active-workout/:id', component: ActiveWorkoutComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)], data: { hideBottomNav: true } },
             { path: 'workout-history', component: WorkoutHistoryComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)] },
+            { path: 'workout-history/:id', component: WorkoutHistoryDetailsComponent, canActivate: [permissionGuard(Permissions.Training.ViewWorkoutTracking)] },
             {
                 path: 'profile',
                 component: ProfileComponent,
