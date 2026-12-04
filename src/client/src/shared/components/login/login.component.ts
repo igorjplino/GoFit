@@ -7,7 +7,6 @@ import { MatInput } from '@angular/material/input';
 import { AccountService } from '@gofit/shared/services/account.service';
 import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SnackbarService } from '@gofit/shared/services/snackbar.service';
 import { APP_ROLE } from '@gofit/shared/constants/app-role';
 import { AppRoles } from '@gofit/shared/constants/roles';
 
@@ -35,7 +34,6 @@ export class LoginComponent {
   readonly canRegister = this.appRole === AppRoles.Athlete;
   /** Carries the page the user first asked for over to the register page and back. */
   returnUrlParams: { returnUrl: string } | null = null;
-  private snackbar = inject(SnackbarService);
 
   constructor(
     fb: FormBuilder,
@@ -57,17 +55,9 @@ export class LoginComponent {
 
   onSubmit() {
     this.accountService.login(this.loginForm.value).subscribe({
+      // An account without this app's role gets a 403 from the API, which the error interceptor shows.
       next: () => {
-        this.accountService.getUserInfo().subscribe(user => {
-          // Admins and athletes each have their own app; the API would refuse every call anyway.
-          if (user.role !== this.appRole) {
-            this.accountService.logout().subscribe();
-            this.snackbar.error('This account cannot sign in to this app.');
-            return;
-          }
-
-          this.router.navigateByUrl(this.returnUrl);
-        });
+        this.accountService.getUserInfo().subscribe(() => this.router.navigateByUrl(this.returnUrl));
       }
     });
   }

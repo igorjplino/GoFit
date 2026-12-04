@@ -13,7 +13,13 @@ public class LogoutEndpoint : EndpointWithoutRequest
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        HttpContext.Response.Cookies.Delete(AuthCookie.Name, AuthCookie.Options());
+        // Signs out of the calling app only; the other app's session stays.
+        if (AuthCookie.TryGetAppRole(HttpContext.Request, out var appRole))
+        {
+            HttpContext.Response.Cookies.Delete(AuthCookie.NameFor(appRole), AuthCookie.Options());
+        }
+
+
         await Send.NoContentAsync();
     }
 }

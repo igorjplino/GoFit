@@ -83,7 +83,10 @@ Permission-based, not just role-based:
 - `RolePermissions` (`src/GoFit.Domain/Authorization/RolePermissions.cs`) is the single map from role → permissions; adding a role only requires a constant in `AppRoles` plus an entry here.
 - `PermissionClaimsTransformation` (`src/GoFit.Api/Authorization/`) turns a user's role into permission claims at sign-in.
 - Endpoints declare required permissions via `Permissions(...)` in `Configure()` (FastEndpoints), not `[Authorize(Roles=...)]`.
-- Auth is JWT-based but the token is delivered as an `access_token` cookie (see `IdentityServiceExtension` reading `ctx.Request.Cookies["access_token"]`), so the Angular apps send requests `withCredentials: true` (`src/shared/interceptors/auth.interceptor.ts`) rather than attaching a bearer header manually. The client mirrors backend permission strings in `src/client/src/shared/constants/permissions.ts` and gates routes with `permissionGuard(...)` in each app's `app.routes.ts`.
+- Auth is JWT-based but the token is delivered in a per-app cookie, `access_token_athlete` or `access_token_admin` (`src/GoFit.Api/Authorization/AuthCookie.cs`). Both apps share a host and cookies ignore the port, so each app's `auth.interceptor.ts` sends `X-GoFit-App: <APP_ROLE>` along with `withCredentials: true`.
+  - `IdentityServiceExtension` reads only that app's cookie; with no header, the request is anonymous.
+  - Login returns 403 unless the user has the app's role, and the token it issues carries only that role.
+  - `account/user-info` and `account/logout` also act on the calling app only, so the two apps keep separate sessions. The client mirrors backend permission strings in `src/client/src/shared/constants/permissions.ts` and gates routes with `permissionGuard(...)` in each app's `app.routes.ts`.
 
 ### Frontend structure
 

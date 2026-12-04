@@ -24,11 +24,14 @@ public static class IdentityServiceExtension
             {
                 OnMessageReceived = ctx =>
                 {
-                    if (ctx.Request.Cookies.ContainsKey(AuthCookie.Name))
+                    // Only the calling app's own cookie counts; without the app header the request stays anonymous
+                    // (a non-browser caller can still send an Authorization: Bearer header).
+                    if (AuthCookie.TryGetAppRole(ctx.Request, out var appRole)
+                        && ctx.Request.Cookies.TryGetValue(AuthCookie.NameFor(appRole), out var token))
                     {
-                        ctx.Token = ctx.Request.Cookies[AuthCookie.Name];
+                        ctx.Token = token;
                     }
-                        
+
                     return Task.CompletedTask;
                 }
             };

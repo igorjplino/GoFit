@@ -34,6 +34,13 @@ public class LoginEndpoint :
 
     public override async Task HandleAsync(LoginRequest req, CancellationToken ct)
     {
+        if (!AuthCookie.TryGetAppRole(HttpContext.Request, out var appRole))
+        {
+            AddError($"The {AuthCookie.AppHeader} header must name the app signing in.");
+            await Send.ErrorsAsync(400, ct);
+            return;
+        }
+
         AppUser? user = await _userManager.FindByEmailAsync(req.Email);
 
         if (user is null)
@@ -51,13 +58,22 @@ public class LoginEndpoint :
         }
 
         var roles = await _userManager.GetRolesAsync(user);
-        var accessToken = _authorizationService.GenerateToken(user, roles);
+
+        // Each app signs the user in as its own role only.
+        if (!roles.Contains(appRole))
+        {
+            AddError("This account cannot sign in to this app.");
+            await Send.ErrorsAsync(403, ct);
+            return;
+        }
+
+        // The session carries only this app's role, so it can never reach the other app's endpoints.
+        var accessToken = _authorizationService.GenerateToken(user, [appRole]);
 
         // The token only travels in this HttpOnly cookie - it is deliberately not part of the response body.
-        HttpContext.Response.Cookies.Append(AuthCookie.Name, accessToken.Value, AuthCookie.Options(accessToken.ExpiresAt));
+        HttpContext.Response.Cookies.Append(AuthCookie.NameFor(appRole), accessToken.Value, AuthCookie.Options(accessToken.ExpiresAt));
 
-        var role = roles.FirstOrDefault() ?? string.Empty;
-        var loggedUser = new LoggedUserResponse(user.DisplayName, user.Email, role, RolePermissions.For(role).ToArray());
+        var loggedUser = new LoggedUserResponse(user.DisplayName, user.Email, appRole, RolePermissions.For(appRole).ToArray());
 
         await Send.OkAsync(loggedUser, ct);
     }

@@ -1,4 +1,5 @@
 using FastEndpoints;
+using GoFit.Api.Authorization;
 using GoFit.Api.Endpoints.Common.Account.Validators;
 using GoFit.Application.Interfaces.Services;
 using GoFit.Domain.Authorization;
@@ -46,9 +47,15 @@ public class UserInfoEndpoint :
             return;
         }
 
-        var roles = await _userManager.GetRolesAsync(user);
-        var role = roles.FirstOrDefault() ?? string.Empty;
-        var loggedUser = new LoggedUserResponse(user.DisplayName, user.Email, role, RolePermissions.For(role).ToArray());
+        // The session belongs to the calling app; no app, or a user who no longer has its role, means no session.
+        if (!AuthCookie.TryGetAppRole(HttpContext.Request, out var appRole)
+            || !(await _userManager.GetRolesAsync(user)).Contains(appRole))
+        {
+            await Send.NoContentAsync(ct);
+            return;
+        }
+
+        var loggedUser = new LoggedUserResponse(user.DisplayName, user.Email, appRole, RolePermissions.For(appRole).ToArray());
 
         await Send.OkAsync(loggedUser, ct);
     }
