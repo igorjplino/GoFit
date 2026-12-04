@@ -8,6 +8,7 @@ import { NotFoundComponent } from '@gofit/shared/components/not-found/not-found.
 import { ForbiddenComponent } from '@gofit/shared/components/forbidden/forbidden.component';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 import { permissionGuard } from '@gofit/shared/guards/permission.guard';
+import { guestGuard } from '@gofit/shared/guards/guest.guard';
 import { Permissions } from '@gofit/shared/constants/permissions';
 
 export const routes: Routes = [
@@ -20,10 +21,10 @@ export const routes: Routes = [
             { path: 'exercise/create', component: ExerciseFormComponent, canActivate: [permissionGuard(Permissions.Exercises.Create)] },
             { path: 'exercise/:id/edit', component: ExerciseFormComponent, canActivate: [permissionGuard(Permissions.Exercises.Edit)] },
             { path: 'exercise/:id', component: ExerciseDetailsComponent, canActivate: [permissionGuard(Permissions.Exercises.View)] },
-            { path: 'permissions', component: PermissionManagementComponent, canActivate: [permissionGuard(Permissions.RoleManagement.View)] }
+            { path: 'permissions', component: PermissionManagementComponent, canActivate: [permissionGuard(Permissions.RoleManagement.View)] },
+            { path: 'account', canActivate: [guestGuard], loadChildren: () => import('./features/account/routes').then(r => r.accountRoutes) }
         ]
     },
-    { path: 'account', loadChildren: () => import('./features/account/routes').then(r => r.accountRoutes) },
     { path: 'forbidden', component: ForbiddenComponent },
     { path: 'not-found', component: NotFoundComponent },
     { path: '**', redirectTo: 'not-found', pathMatch: 'full' }

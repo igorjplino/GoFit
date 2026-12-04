@@ -4,6 +4,7 @@ import { NotFoundComponent } from '@gofit/shared/components/not-found/not-found.
 import { ForbiddenComponent } from '@gofit/shared/components/forbidden/forbidden.component';
 import { AthleteLayoutComponent } from './layout/athlete-layout/athlete-layout.component';
 import { permissionGuard } from '@gofit/shared/guards/permission.guard';
+import { guestGuard } from '@gofit/shared/guards/guest.guard';
 import { noActiveWorkoutGuard } from './core/guards/no-active-workout.guard';
 import { Permissions } from '@gofit/shared/constants/permissions';
 import { WorkoutPlanListComponent } from './features/workout-plan-list/workout-plan-list.component';
@@ -39,10 +40,10 @@ export const routes: Routes = [
                     { path: 'personal-information', component: PersonalInformationComponent },
                     { path: 'account-security', component: AccountSecurityComponent }
                 ]
-            }
+            },
+            { path: 'account', canActivate: [guestGuard], loadChildren: () => import('./features/account/routes').then(r => r.accountRoutes) }
         ]
     },
-    { path: 'account', loadChildren: () => import('./features/account/routes').then(r => r.accountRoutes) },
     { path: 'forbidden', component: ForbiddenComponent },
     { path: 'not-found', component: NotFoundComponent },
     { path: '**', redirectTo: 'not-found', pathMatch: 'full' }

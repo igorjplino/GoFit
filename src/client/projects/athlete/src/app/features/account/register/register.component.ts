@@ -4,7 +4,8 @@ import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { AccountService } from '@gofit/shared/services/account.service';
 import { SnackbarService } from '@gofit/shared/services/snackbar.service';
-import { Router } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TextInputComponent } from '@gofit/shared/components/text-input/text-input.component';
 
 @Component({
@@ -12,8 +13,10 @@ import { TextInputComponent } from '@gofit/shared/components/text-input/text-inp
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatCard,
     MatButton,
+    MatIcon,
     TextInputComponent
 ],
   templateUrl: './register.component.html',
@@ -24,6 +27,10 @@ export class RegisterComponent {
   private accountService = inject(AccountService);
   private route = inject(Router);
   private snack = inject(SnackbarService);
+
+  /** The page the user first asked for, handed back to login so sign-in still lands there. */
+  private returnUrl: string | undefined = inject(ActivatedRoute).snapshot.queryParams['returnUrl'];
+  readonly returnUrlParams = this.returnUrl ? { returnUrl: this.returnUrl } : null;
 
   validationErrors?: string[];
   submitting = signal(false);
@@ -46,7 +53,7 @@ export class RegisterComponent {
       next: () => {
         this.submitting.set(false);
         this.snack.success('Registration successful');
-        this.route.navigateByUrl('/account/login');
+        this.route.navigate(['/account/login'], { queryParams: this.returnUrlParams });
       },
       error: errors => {
         this.submitting.set(false);

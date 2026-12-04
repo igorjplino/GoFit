@@ -1,4 +1,4 @@
-<mat-card class="max-w-lg mx-2 sm:mx-auto mt-16 md:mt-32 p-4 md:p-8 bg-white">
+<mat-card class="max-w-lg mx-2 sm:mx-auto mt-8 md:mt-16 p-4 md:p-8 bg-white">
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
         <div class="text-center mb-6">
             <h1 class="text-2xl md:text-3xl font-semibold text-primary">Register</h1>
@@ -19,4 +19,14 @@
 
         <button [disabled]="registerForm.invalid" mat-flat-button type="submit" class="w-full py-2">Register</button>
     </form>
+
+    <div class="flex flex-col items-center gap-3 mt-6 text-sm">
+        <p class="text-gray-500">
+            Already have an account?
+            <a routerLink="/account/login" [queryParams]="returnUrlParams" class="text-primary font-medium">Sign in</a>
+        </p>
+        <a routerLink="/" class="flex items-center gap-1 text-gray-500 hover:text-primary">
+            <mat-icon class="!text-base !w-4 !h-4">arrow_back</mat-icon>Back to home
+        </a>
+    </div>
 </mat-card>
