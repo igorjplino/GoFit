@@ -4,7 +4,7 @@ import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 
-/** The athlete's workout in progress, shown the same way wherever it appears (home, plan details). */
+/** The athlete's workout in progress on Home. The plan's day carousel marks it the same way (outline, pill, progress bar). */
 @Component({
   selector: 'app-active-workout-card',
   standalone: true,

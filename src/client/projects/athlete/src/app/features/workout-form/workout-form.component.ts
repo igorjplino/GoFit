@@ -24,6 +24,8 @@ import { WorkoutDraft, WorkoutExerciseDraft } from '@gofit/shared/models/workout
 })
 export class WorkoutFormComponent implements OnInit {
   @Input({ required: true }) draft!: WorkoutDraft;
+  /** The workout's day in the plan, from its position in the list. */
+  @Input() dayNumber?: number;
   @Output() draftChange = new EventEmitter<WorkoutDraft>();
   @Output() remove = new EventEmitter<void>();
 

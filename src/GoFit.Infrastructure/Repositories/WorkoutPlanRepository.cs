@@ -48,4 +48,30 @@ public class WorkoutPlanRepository : BaseRepository<WorkoutPlan>, IWorkoutPlanRe
                 .SetProperty(x => x.Title, title)
                 .SetProperty(x => x.Description, description));
     }
+
+    public async Task<List<Guid>> ListWorkoutIdsAsync(Guid workoutPlanId)
+    {
+        return await Context.Workouts
+            .Where(x => x.WorkoutPlanId == workoutPlanId)
+            .Select(x => x.Id)
+            .ToListAsync();
+    }
+
+    public async Task ReorderWorkoutsAsync(Guid workoutPlanId, IReadOnlyList<Guid> orderedWorkoutIds)
+    {
+        // Disposing the transaction without committing rolls it back, so a failure keeps the old order.
+        await using var transaction = await Context.Database.BeginTransactionAsync();
+
+        for (var position = 0; position < orderedWorkoutIds.Count; position++)
+        {
+            var workoutId = orderedWorkoutIds[position];
+            var order = position;
+
+            await Context.Workouts
+                .Where(x => x.Id == workoutId && x.WorkoutPlanId == workoutPlanId)
+                .ExecuteUpdateAsync(w => w.SetProperty(x => x.Order, order));
+        }
+
+        await transaction.CommitAsync();
+    }
 }

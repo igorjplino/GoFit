@@ -34,7 +34,8 @@ public class CreateWorkoutCommandHandler : IRequestHandler<CreateWorkoutCommand,
             WorkoutPlanId = request.WorkoutPlanId,
             Name = request.Name,
             Description = request.Description,
-            Order = plan?.Workouts.Count() ?? 0,
+            // After the plan's last workout. Deleting a workout leaves a gap in the orders, so the count could repeat one.
+            Order = plan?.Workouts.Select(w => w.Order).DefaultIfEmpty(-1).Max() + 1 ?? 0,
             WorkoutExercises = ToModel(request.WorkoutExercises)
         };
 

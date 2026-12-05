@@ -50,12 +50,12 @@ public class GetWorkoutDtoByIdQueryHandler : IRequestHandler<GetWorkoutDtoByIdQu
             Name = workout.Name,
             Description = workout.Description,
             Order = workout.Order,
-            WorkoutExercises = workout.WorkoutExercises.Select(we => new WorkoutExerciseDto
+            WorkoutExercises = workout.WorkoutExercises.OrderBy(we => we.Order).Select(we => new WorkoutExerciseDto
             {
                 ExerciseId = we.ExerciseId,
                 ExerciseName = we.Exercise?.Name,
                 Order = we.Order,
-                Sets = we.Sets.Select(ws => new WorkoutExerciseSetDto
+                Sets = we.Sets.OrderBy(ws => ws.Order).Select(ws => new WorkoutExerciseSetDto
                 {
                     WarmUp = ws.WarmUp,
                     UntilFailure = ws.UntilFailure,

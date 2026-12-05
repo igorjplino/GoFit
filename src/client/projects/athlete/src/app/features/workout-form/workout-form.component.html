@@ -1,8 +1,8 @@
 <mat-card class="p-3 md:p-6 bg-white mb-4">
     <form [formGroup]="form">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-medium">Workout</h2>
-            <button mat-icon-button type="button" (click)="remove.emit()" aria-label="Remove workout">
+            <h2 class="text-lg font-medium">{{ dayNumber ? 'Day ' + dayNumber : 'Workout' }}</h2>
+            <button mat-icon-button type="button" (click)="remove.emit()" [attr.aria-label]="dayNumber ? 'Remove day ' + dayNumber : 'Remove workout'">
                 <mat-icon>delete</mat-icon>
             </button>
         </div>

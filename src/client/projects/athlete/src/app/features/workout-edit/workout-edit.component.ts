@@ -91,7 +91,8 @@ export class WorkoutEditComponent implements OnInit {
     this.workoutService.update(this.workoutId, payload).subscribe({
       next: () => {
         this.snack.success('Workout updated successfully');
-        this.router.navigateByUrl(`/workout-plans/${this.workout?.workoutPlanId}`);
+        // Back on this workout's day in the plan's carousel.
+        this.router.navigate(['/workout-plans', this.workout?.workoutPlanId], { queryParams: { workout: this.workoutId } });
       },
       error: errors => {
         this.submitting.set(false);

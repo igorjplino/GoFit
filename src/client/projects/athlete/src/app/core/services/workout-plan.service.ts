@@ -27,6 +27,11 @@ export class WorkoutPlanService {
     return this.http.put<string>(this.baseUrl + 'athlete/workout-plans/' + id, payload);
   }
 
+  /** Saves the order of the plan's workouts (its days); `workoutIds` must list every workout of the plan once. */
+  reorderWorkouts(id: string, workoutIds: string[]) {
+    return this.http.put<string>(this.baseUrl + 'athlete/workout-plans/' + id + '/workout-order', { workoutIds });
+  }
+
   delete(id: string) {
     return this.http.delete<string>(this.baseUrl + 'athlete/workout-plans/' + id);
   }

@@ -44,18 +44,18 @@ public class ListWorkoutPlansByIAthletedQueryHandler : IRequestHandler<ListWorko
             Id = workoutPlan.Id,
             Title = workoutPlan.Title,
             Description= workoutPlan.Description,
-            Workouts = workoutPlan.Workouts.Select(w => new WorkoutDto
+            Workouts = workoutPlan.Workouts.OrderBy(w => w.Order).Select(w => new WorkoutDto
             {
                 Id = w.Id,
                 Name = w.Name,
                 Description = w.Description,
                 Order = w.Order,
-                WorkoutExercises = w.WorkoutExercises.Select(we => new WorkoutExerciseDto
+                WorkoutExercises = w.WorkoutExercises.OrderBy(we => we.Order).Select(we => new WorkoutExerciseDto
                 {
                     ExerciseId = we.ExerciseId,
                     ExerciseName = we.Exercise?.Name,
                     Order = we.Order,
-                    Sets = we.Sets.Select(ws => new WorkoutExerciseSetDto
+                    Sets = we.Sets.OrderBy(ws => ws.Order).Select(ws => new WorkoutExerciseSetDto
                     {
                         WarmUp = ws.WarmUp,
                         UntilFailure = ws.UntilFailure,

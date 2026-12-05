@@ -1,4 +1,4 @@
-@if (workoutPlan) {
+@if (plan(); as workoutPlan) {
     <div class="max-w-2xl mx-auto mt-2 md:mt-8">
         <div class="flex items-start justify-between gap-3">
             <div class="flex items-start gap-2 min-w-0">
@@ -44,14 +44,14 @@
                     <div class="font-medium mt-1 break-words">{{ active.workoutName }}</div>
                     <div class="text-sm text-gray-600">
                         Started {{ active.startWorkoutDate | date:'shortTime' }} &middot;
-                        @if (activePlanWorkout(); as planWorkout) {
-                            {{ active.sets.length }} of {{ plannedSetCount(planWorkout) }} sets
+                        @if (activePlanDay(); as planDay) {
+                            {{ active.sets.length }} of {{ planDay.setCount }} sets
                         } @else {
                             {{ active.sets.length }} sets logged
                         }
                     </div>
                     <p class="text-xs text-gray-500 mt-1">
-                        Workout plans and workouts can't be created or edited until you finish or cancel it.
+                        Workout plans and workouts can't be created, edited or reordered until you finish or cancel it.
                     </p>
                 </div>
                 @if (!activePlanWorkout()) {
@@ -62,52 +62,250 @@
             </div>
         }
 
-        <div class="mt-6 flex items-center justify-between">
-            <h2 class="text-lg font-medium">Workouts</h2>
-        </div>
-
-        <div class="mt-3 flex flex-col gap-3">
-            @for (workout of workoutPlan.workouts; track workout.id) {
-                @if (isWorkoutActive(workout)) {
-                    <app-active-workout-card
-                        [workoutName]="workout.name"
-                        [setsLogged]="activeWorkout()?.sets?.length ?? 0"
-                        [plannedSets]="plannedSetCount(workout)"
-                        [exerciseCount]="exerciseCount(workout)"
-                        [showContinue]="accountService.hasPermission(permissions.Training.StartWorkoutTracking)"
-                        (open)="onContinueWorkout()" />
+        <div class="mt-6 flex items-center justify-between gap-2">
+            <h2 class="text-lg font-medium">
+                @if (reordering()) {
+                    Reorder days
                 } @else {
-                    <mat-card
-                        class="transition-shadow"
-                        [class.cursor-pointer]="!locked()"
-                        [class.hover:shadow-lg]="!locked()"
-                        [class.opacity-70]="locked()"
-                        [attr.role]="locked() ? null : 'link'"
-                        [attr.tabindex]="locked() ? null : 0"
-                        (click)="onWorkoutClick(workout)"
-                        (keydown.enter)="$event.target === $event.currentTarget && onWorkoutClick(workout)">
-                        <mat-card-content>
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-medium break-words">{{ workout.name }}</div>
-                                    <div class="text-sm text-gray-500">{{ exerciseCount(workout) }} exercises</div>
-                                </div>
-                                @if (accountService.hasPermission(permissions.Training.StartWorkoutTracking)) {
-                                    <button
-                                        mat-icon-button
-                                        type="button"
-                                        class="shrink-0"
-                                        [disabled]="locked() || startingWorkoutId === workout.id"
-                                        (click)="onStartWorkout($event, workout)"
-                                        [attr.aria-label]="locked() ? 'Start workout (another workout is in progress)' : 'Start workout'">
-                                        <mat-icon>play_arrow</mat-icon>
-                                    </button>
-                                }
-                            </div>
-                        </mat-card-content>
-                    </mat-card>
+                    Workouts
+                    <span class="text-sm font-normal text-gray-500">&middot; {{ days().length }} {{ days().length === 1 ? 'day' : 'days' }}</span>
                 }
+            </h2>
+            @if (!reordering()) {
+                <div class="flex items-center shrink-0">
+                    @if (days().length > 1 && accountService.hasPermission(permissions.Training.EditWorkoutPlans)) {
+                        <button
+                            mat-button
+                            type="button"
+                            [disabled]="locked()"
+                            (click)="startReorder()"
+                            [attr.aria-label]="locked() ? 'Reorder days (locked while a workout is in progress)' : 'Reorder days'">
+                            <mat-icon>swap_vert</mat-icon>
+                            <span class="hidden sm:inline">Reorder</span>
+                        </button>
+                    }
+                    @if (days().length > 1) {
+                        <button
+                            mat-icon-button
+                            type="button"
+                            [disabled]="selectedIndex() === 0"
+                            (click)="previousDay()"
+                            aria-label="Previous day">
+                            <mat-icon>chevron_left</mat-icon>
+                        </button>
+                        <button
+                            mat-icon-button
+                            type="button"
+                            [disabled]="selectedIndex() === days().length - 1"
+                            (click)="nextDay()"
+                            aria-label="Next day">
+                            <mat-icon>chevron_right</mat-icon>
+                        </button>
+                    }
+                </div>
             }
         </div>
+
+        @if (reordering()) {
+            <p class="text-sm text-gray-600 mt-1">Drag a day by its handle, or use the arrows, then save the new order.</p>
+
+            <div
+                cdkDropList
+                cdkDropListLockAxis="y"
+                [cdkDropListDisabled]="savingOrder()"
+                (cdkDropListDropped)="onReorderDrop($event)"
+                class="reorder-list mt-3">
+                @for (workout of reorderDraft(); track workout.id; let i = $index, first = $first, last = $last) {
+                    <div cdkDrag class="reorder-row">
+                        <mat-icon cdkDragHandle class="drag-handle" aria-hidden="true">drag_indicator</mat-icon>
+                        <span class="day-label w-14 shrink-0">Day {{ i + 1 }}</span>
+                        <span class="flex-1 min-w-0 truncate font-medium">{{ workout.name }}</span>
+                        <button
+                            mat-icon-button
+                            type="button"
+                            [disabled]="first || savingOrder()"
+                            (click)="moveDay(i, -1)"
+                            [attr.aria-label]="'Move ' + workout.name + ' up'">
+                            <mat-icon>arrow_upward</mat-icon>
+                        </button>
+                        <button
+                            mat-icon-button
+                            type="button"
+                            [disabled]="last || savingOrder()"
+                            (click)="moveDay(i, 1)"
+                            [attr.aria-label]="'Move ' + workout.name + ' down'">
+                            <mat-icon>arrow_downward</mat-icon>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-4">
+                <button mat-stroked-button type="button" [disabled]="savingOrder()" (click)="cancelReorder()">Cancel</button>
+                <button mat-flat-button type="button" [disabled]="savingOrder()" (click)="saveOrder()">
+                    {{ savingOrder() ? 'Saving...' : 'Save order' }}
+                </button>
+            </div>
+        } @else if (days().length) {
+            @if (days().length > 1) {
+                <div #dayTabs class="day-tabs mt-2" role="group" aria-label="Choose a day">
+                    @for (day of days(); track day.workout.id; let i = $index) {
+                        <button
+                            type="button"
+                            class="day-tab"
+                            [class.day-tab--selected]="i === selectedIndex()"
+                            [attr.aria-current]="i === selectedIndex() ? 'true' : null"
+                            (click)="goToDay(i)">
+                            <span class="day-tab__day">
+                                Day {{ day.number }}
+                                @if (isWorkoutActive(day.workout)) {
+                                    <span class="live-dot" aria-hidden="true"></span>
+                                    <span class="sr-only">, in progress</span>
+                                }
+                            </span>
+                            <span class="day-tab__name">{{ day.workout.name }}</span>
+                        </button>
+                    }
+                </div>
+            }
+
+            <section class="mt-2" aria-roledescription="carousel" aria-label="Workout days">
+                <div #track class="day-track" (scroll)="onTrackScroll()">
+                    @for (day of days(); track day.workout.id; let i = $index) {
+                        <div
+                            class="day-slide"
+                            role="group"
+                            aria-roledescription="slide"
+                            [attr.aria-label]="'Day ' + day.number + ' of ' + days().length + ': ' + day.workout.name"
+                            [attr.inert]="i === selectedIndex() ? null : ''">
+                            <mat-card class="day-card" [class.day-card--active]="isWorkoutActive(day.workout)">
+                                <mat-card-content>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="day-label">Day {{ day.number }}</span>
+                                                @if (isWorkoutActive(day.workout)) {
+                                                    <span class="in-progress-pill">
+                                                        <span class="live-dot" aria-hidden="true"></span>
+                                                        In progress
+                                                    </span>
+                                                }
+                                            </div>
+                                            <h3 class="text-xl font-semibold mt-1 break-words">{{ day.workout.name }}</h3>
+                                            @if (day.workout.description) {
+                                                <p class="text-sm text-gray-600 mt-1 break-words">{{ day.workout.description }}</p>
+                                            }
+                                            <p class="text-sm text-gray-500 mt-1">
+                                                {{ day.exerciseCount }} {{ day.exerciseCount === 1 ? 'exercise' : 'exercises' }}
+                                                &middot; {{ day.setCount }} {{ day.setCount === 1 ? 'set' : 'sets' }}
+                                            </p>
+                                        </div>
+                                        @if (accountService.hasPermission(permissions.Training.EditWorkouts)) {
+                                            <button
+                                                mat-icon-button
+                                                type="button"
+                                                class="shrink-0"
+                                                [disabled]="locked()"
+                                                [routerLink]="['/workouts', day.workout.id]"
+                                                [attr.aria-label]="locked() ? 'Edit ' + day.workout.name + ' (locked while a workout is in progress)' : 'Edit ' + day.workout.name">
+                                                <mat-icon>{{ locked() ? 'edit_off' : 'edit' }}</mat-icon>
+                                            </button>
+                                        }
+                                    </div>
+
+                                    @if (isWorkoutActive(day.workout)) {
+                                        <div class="mt-3">
+                                            <div class="text-sm text-gray-600">
+                                                {{ activeWorkout()?.sets?.length ?? 0 }} of {{ day.setCount }} sets done
+                                            </div>
+                                            <div class="progress-track mt-1" aria-hidden="true">
+                                                <div class="progress-fill" [style.width.%]="activeProgressPercent(day)"></div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    @if (accountService.hasPermission(permissions.Training.StartWorkoutTracking)) {
+                                        @if (isWorkoutActive(day.workout)) {
+                                            <button mat-flat-button type="button" class="w-full sm:w-auto mt-4" (click)="onContinueWorkout()">
+                                                <mat-icon>play_arrow</mat-icon>
+                                                Continue workout
+                                            </button>
+                                        } @else {
+                                            <button
+                                                mat-flat-button
+                                                type="button"
+                                                class="w-full sm:w-auto mt-4"
+                                                [disabled]="locked() || startingWorkoutId === day.workout.id"
+                                                (click)="onStartWorkout(day.workout)"
+                                                [attr.aria-label]="locked() ? 'Start ' + day.workout.name + ' (another workout is in progress)' : 'Start ' + day.workout.name">
+                                                <mat-icon>play_arrow</mat-icon>
+                                                Start workout
+                                            </button>
+                                        }
+                                    }
+
+                                    <ol class="exercise-list mt-5" [attr.aria-label]="'Exercises for ' + day.workout.name">
+                                        @for (exercise of day.exercises; track $index; let e = $index) {
+                                            <li class="exercise">
+                                                <span class="exercise-number" aria-hidden="true">{{ e + 1 }}</span>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="font-medium break-words">{{ exercise.name }}</div>
+                                                    <table class="set-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col">Sets</th>
+                                                                <th scope="col">Reps</th>
+                                                                <th scope="col">Weight</th>
+                                                                <th scope="col">Rest</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @for (group of exercise.groups; track $index) {
+                                                                <tr>
+                                                                    <td>
+                                                                        {{ group.count }}
+                                                                        @if (group.warmUp) {
+                                                                            <span class="set-tag">Warm-up</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ group.reps }}
+                                                                        @if (group.untilFailure) {
+                                                                            <span class="set-tag">To failure</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @if (group.weight !== null) {
+                                                                            {{ group.weight | number:'1.0-2' }} kg
+                                                                        } @else {
+                                                                            Bodyweight
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @if (group.rest) {
+                                                                            {{ group.rest }}
+                                                                        } @else {
+                                                                            &ndash;
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </li>
+                                        } @empty {
+                                            <li class="text-sm text-gray-500">No exercises in this workout yet.</li>
+                                        }
+                                    </ol>
+                                </mat-card-content>
+                            </mat-card>
+                        </div>
+                    }
+                </div>
+            </section>
+        } @else {
+            <p class="mt-3 text-gray-500">This plan has no workouts yet.</p>
+        }
     </div>
 }

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of, switchMap } from 'rxjs';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { WorkoutPlanService } from '../../core/services/workout-plan.service';
@@ -146,7 +146,15 @@ export class WorkoutPlanEditComponent implements OnInit {
 
     const deleteRequests$ = this.removedWorkoutIds.map(id => this.workoutService.delete(id));
 
-    forkJoin([planUpdate$, ...workoutRequests$, ...deleteRequests$]).subscribe({
+    forkJoin([planUpdate$, ...workoutRequests$, ...deleteRequests$]).pipe(
+      // The workouts save in parallel, so new ones can't be trusted to land after the others: save the day
+      // order shown on this page, with each new workout's id taken from its create response.
+      switchMap(results => {
+        const orderedIds = this.workoutIds.map((id, index) => id ?? results[index + 1] as string);
+
+        return orderedIds.length > 1 ? this.workoutPlanService.reorderWorkouts(this.planId!, orderedIds) : of(null);
+      })
+    ).subscribe({
       next: () => {
         this.snack.success('Workout plan updated successfully');
         this.router.navigateByUrl(`/workout-plans/${this.planId}`);

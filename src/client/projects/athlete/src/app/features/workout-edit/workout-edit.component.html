@@ -43,6 +43,7 @@
                 mat-stroked-button
                 type="button"
                 [routerLink]="['/workout-plans', workout.workoutPlanId]"
+                [queryParams]="{ workout: workout.id }"
                 [disabled]="submitting()"
                 class="w-full py-2">
                 Cancel

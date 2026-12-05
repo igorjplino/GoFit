@@ -25,6 +25,7 @@
             @for (draft of workoutDrafts; track $index) {
                 <app-workout-form
                     [draft]="draft"
+                    [dayNumber]="$index + 1"
                     (draftChange)="onDraftChange($index, $event)"
                     (remove)="removeWorkout($index)" />
             }
