@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ExerciseService } from '@gofit/shared/services/exercise.service';
-import { Exercise } from '@gofit/shared/models/exercise';
+import { Exercise, muscleGroupLabel } from '@gofit/shared/models/exercise';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { Pagination } from '@gofit/shared/models/pagination';
 import { MatCard, MatCardContent } from '@angular/material/card';
@@ -37,6 +37,7 @@ export class ExerciseComponent implements OnInit {
 
   exercises?: Pagination<Exercise>;
   permissions = Permissions;
+  muscleLabel = muscleGroupLabel;
 
   pageNumber = 1;
   pageSize = 12;

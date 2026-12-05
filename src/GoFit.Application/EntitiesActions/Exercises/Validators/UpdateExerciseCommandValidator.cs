@@ -32,6 +32,8 @@ public class UpdateExerciseCommandValidator : AbstractValidator<UpdateExerciseCo
                 .MinimumLength(3)
                 .MaximumLength(300);
         });
+
+        Include(new ExerciseDetailsValidator());
     }
 
     // The exercise being edited may keep its own name.

@@ -1,4 +1,4 @@
-using FastEndpoints;
+﻿using FastEndpoints;
 using GoFit.Api.Extensions;
 using GoFit.Api.GlobalProcessors.Pre;
 using GoFit.Application;
@@ -9,6 +9,7 @@ using GoFit.Infrastructure;
 using GoFit.Infrastructure.Contexts.IdentityDb;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +55,7 @@ app.UseAuthentication()
     .UseFastEndpoints(x =>
     {
         x.Endpoints.RoutePrefix = "api";
+        x.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
         x.Endpoints.Configurator = ep =>
         {
             ep.PreProcessor<CollectMetricPreProcessor>(Order.Before);

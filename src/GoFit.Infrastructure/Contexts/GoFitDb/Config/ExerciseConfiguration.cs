@@ -21,5 +21,22 @@ public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
 
         builder.Property(o => o.Description)
             .HasMaxLength(300);
+
+        builder.Property(o => o.PrimaryMuscleGroup)
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
+        builder.Property(o => o.Category)
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
+        // Lists are stored as JSON arrays; muscle groups by name.
+        builder.PrimitiveCollection(o => o.SecondaryMuscleGroups)
+            .ElementType()
+            .HasConversion<string>();
+
+        builder.PrimitiveCollection(o => o.Instructions);
+
+        builder.PrimitiveCollection(o => o.Tips);
     }
 }

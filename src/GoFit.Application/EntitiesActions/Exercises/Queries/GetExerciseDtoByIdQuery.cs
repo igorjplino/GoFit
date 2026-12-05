@@ -26,13 +26,6 @@ public class GetExerciseDtoByIdQueryHandler : IRequestHandler<GetExerciseDtoById
         if (exercise is null)
             return default;
 
-        var exerciseDto = new ExerciseDto
-        {
-            Id = exercise.Id,
-            Name = exercise.Name,
-            Description = exercise.Description
-        };
-
-        return exerciseDto;
+        return ExerciseDto.FromEntity(exercise);
     }
 }

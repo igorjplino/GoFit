@@ -25,6 +25,8 @@ public class CreateExerciseCommandValidator : AbstractValidator<CreateExerciseCo
                 .MinimumLength(3)
                 .MaximumLength(300);
         });
+
+        Include(new ExerciseDetailsValidator());
     }
 
     private async Task<bool> IsUniqueName(string name, CancellationToken ct)

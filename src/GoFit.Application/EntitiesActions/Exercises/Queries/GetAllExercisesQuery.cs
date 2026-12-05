@@ -31,11 +31,6 @@ public class GetAllExercisesQueryHandler : IRequestHandler<GetAllExercisesQuery,
             request.PageNumber,
             request.PageSize,
             total,
-            exercises.Select(x => new ExerciseDto
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Description = x.Description
-            }).ToList().AsReadOnly());
+            exercises.Select(ExerciseDto.FromEntity).ToList().AsReadOnly());
     }
 }

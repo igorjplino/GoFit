@@ -1,4 +1,4 @@
-<mat-card class="max-w-lg mx-auto mt-2 md:mt-8 p-4 md:p-8 bg-white">
+<mat-card class="max-w-2xl mx-auto mt-2 md:mt-8 p-4 md:p-8 bg-white">
     @if (loaded()) {
     <form [formGroup]="exerciseForm" (ngSubmit)="onSubmit()">
         <div class="mb-6">
@@ -17,7 +17,84 @@
         <app-text-input
             label="Description"
             formControlName="description"
-            hint="Optional. If provided, must be 3-300 characters" />
+            hint="Optional summary. If provided, must be 3-300 characters" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 sm:gap-4">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full mb-4">
+                <mat-label>Category</mat-label>
+                <mat-select formControlName="category" required>
+                    @for (category of categories; track category.value) {
+                        <mat-option [value]="category.value">{{ category.label }}</mat-option>
+                    }
+                </mat-select>
+                <mat-error>Category is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full mb-4">
+                <mat-label>Primary muscle group</mat-label>
+                <mat-select formControlName="primaryMuscleGroup" required>
+                    @for (muscle of muscleGroups; track muscle.value) {
+                        <mat-option [value]="muscle.value">{{ muscle.label }}</mat-option>
+                    }
+                </mat-select>
+                <mat-error>Primary muscle group is required</mat-error>
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full mb-4">
+            <mat-label>Secondary muscle groups</mat-label>
+            <mat-select formControlName="secondaryMuscleGroups" multiple>
+                @for (muscle of secondaryOptions; track muscle.value) {
+                    <mat-option [value]="muscle.value">{{ muscle.label }}</mat-option>
+                }
+            </mat-select>
+            <mat-hint>Optional. Other muscles the exercise works</mat-hint>
+        </mat-form-field>
+
+        <section class="mb-6">
+            <h2 class="text-base font-semibold mb-1">Instructions</h2>
+            <p class="text-xs text-gray-500 mb-3">Optional. One step per line, in order (3-300 characters each, up to {{ maxInstructions }}).</p>
+
+            <div formArrayName="instructions">
+                @for (step of instructions.controls; track step; let i = $index) {
+                    <div class="flex items-start gap-2">
+                        <span class="shrink-0 w-6 mt-4 text-center text-sm font-semibold text-gray-500">{{ i + 1 }}</span>
+                        <app-text-input class="flex-1 min-w-0" [label]="'Step ' + (i + 1)" [formControlName]="i" />
+                        <button mat-icon-button type="button" (click)="instructions.removeAt(i)" [attr.aria-label]="'Remove step ' + (i + 1)">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            @if (instructions.length < maxInstructions) {
+                <button mat-stroked-button type="button" (click)="addInstruction()">
+                    <mat-icon>add</mat-icon> Add step
+                </button>
+            }
+        </section>
+
+        <section class="mb-6">
+            <h2 class="text-base font-semibold mb-1">Tips</h2>
+            <p class="text-xs text-gray-500 mb-3">Optional. Cues and common mistakes (3-200 characters each, up to {{ maxTips }}).</p>
+
+            <div formArrayName="tips">
+                @for (tip of tips.controls; track tip; let i = $index) {
+                    <div class="flex items-start gap-2">
+                        <app-text-input class="flex-1 min-w-0" [label]="'Tip ' + (i + 1)" [formControlName]="i" />
+                        <button mat-icon-button type="button" (click)="tips.removeAt(i)" [attr.aria-label]="'Remove tip ' + (i + 1)">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            @if (tips.length < maxTips) {
+                <button mat-stroked-button type="button" (click)="addTip()">
+                    <mat-icon>add</mat-icon> Add tip
+                </button>
+            }
+        </section>
 
         @if (validationErrors) {
             <div class="mb-3 p-4 bg-red-100 text-red-600">

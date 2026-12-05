@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Exercise } from '@gofit/shared/models/exercise';
+import { Exercise, muscleGroupLabel } from '@gofit/shared/models/exercise';
 import { ExerciseService } from '@gofit/shared/services/exercise.service';
 import { AdminExerciseService } from '../../core/services/admin-exercise.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -21,6 +21,7 @@ import { ConfirmDialogComponent } from '@gofit/shared/components/confirm-dialog/
 export class ExerciseDetailsComponent {
   exercise?: Exercise;
   permissions = Permissions;
+  muscleLabel = muscleGroupLabel;
   deleting = false;
 
   private exerciseService = inject(ExerciseService);

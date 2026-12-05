@@ -16,12 +16,52 @@
             {{ exercise?.name }}
         </h1>
 
-        <p class="text-gray-600 text-sm leading-relaxed">
-            {{ exercise?.description }}
-        </p>
+        @if (exercise) {
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wide bg-gray-800 text-white">
+                    {{ exercise.category }}
+                </span>
+                <span class="px-3 py-0.5 rounded-full text-xs font-medium bg-primary text-white" title="Primary muscle group">
+                    {{ muscleLabel(exercise.primaryMuscleGroup) }}
+                </span>
+                @for (muscle of exercise.secondaryMuscleGroups; track muscle) {
+                    <span class="px-3 py-0.5 rounded-full text-xs font-medium border border-primary text-primary" title="Secondary muscle group">
+                        {{ muscleLabel(muscle) }}
+                    </span>
+                }
+            </div>
+        }
+
+        @if (exercise?.description) {
+            <p class="text-gray-600 text-sm leading-relaxed">
+                {{ exercise?.description }}
+            </p>
+        }
+
+        @if (exercise?.instructions?.length) {
+            <section class="mt-5">
+                <h2 class="text-base font-semibold mb-2">Instructions</h2>
+                <ol class="list-decimal pl-5 space-y-1 text-sm text-gray-700 leading-relaxed">
+                    @for (step of exercise!.instructions; track $index) {
+                        <li>{{ step }}</li>
+                    }
+                </ol>
+            </section>
+        }
+
+        @if (exercise?.tips?.length) {
+            <section class="mt-5">
+                <h2 class="text-base font-semibold mb-2">Tips</h2>
+                <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700 leading-relaxed">
+                    @for (tip of exercise!.tips; track $index) {
+                        <li>{{ tip }}</li>
+                    }
+                </ul>
+            </section>
+        }
 
         @if (exercise) {
-            <div class="flex flex-wrap gap-3 mt-4">
+            <div class="flex flex-wrap gap-3 mt-6">
                 @if (accountService.hasPermission(permissions.Exercises.Edit)) {
                     <button
                         mat-stroked-button

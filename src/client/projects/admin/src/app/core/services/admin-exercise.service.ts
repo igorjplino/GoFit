@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@gofit/shared/environments/environment';
+import { ExercisePayload } from '@gofit/shared/models/exercise';
 
 // Catalog writes. Reads are shared by both apps through ExerciseService.
 @Injectable({
@@ -11,11 +12,11 @@ export class AdminExerciseService {
 
   constructor(private http: HttpClient) {}
 
-  createExercise(exercise: { name: string; description: string | null }) {
+  createExercise(exercise: ExercisePayload) {
     return this.http.post<string>(this.baseUrl + 'exercises', exercise);
   }
 
-  updateExercise(id: string, exercise: { name: string; description: string | null }) {
+  updateExercise(id: string, exercise: ExercisePayload) {
     return this.http.put(this.baseUrl + 'exercises/' + id, exercise);
   }
 
